@@ -12,7 +12,7 @@ const CheckoutPage: React.FC = () => {
   const [timeLeft, setTimeLeft] = useState({ h: 1, m: 19, s: 59 });
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState(false);
-  const [studentCount, setStudentCount] = useState(22847);
+  const [studentCount, setStudentCount] = useState(52480);
   const [autocadAddon, setAutocadAddon] = useState(false);
 
   const totalPrice = autocadAddon ? FRONT_END_PRICE + AUTOCAD_ADDON_PRICE : FRONT_END_PRICE;

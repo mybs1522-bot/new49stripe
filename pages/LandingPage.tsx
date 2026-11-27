@@ -322,10 +322,25 @@ const LandingPage: React.FC = () => {
                 </div>
 
                 {/* Bottom persuasion text */}
-                <div className="w-full max-w-2xl mx-auto mb-6 flex items-start gap-3 px-2">
+                <div className="w-full max-w-2xl mx-auto mb-5 flex items-start gap-3 px-2">
                   <span className="text-lg mt-0.5 shrink-0">🚀</span>
                   <p className="text-sm sm:text-base text-zinc-700 leading-relaxed text-left">
-                    That's exactly why we built this. A complete blueprint — from software basics to client-ready renders — designed to make you <span className="font-bold underline underline-offset-2 decoration-orange-400">job or business ready in just one month.</span>
+                    That's exactly why we built this. A complete blueprint — from software basics to client-ready renders — designed to make you <span className="font-bold underline underline-offset-2 decoration-orange-400">job or business ready in just 15 days.</span>
+                  </p>
+                </div>
+
+                {/* Quick Hero CTA */}
+                <div className="max-w-md mx-auto mb-6 px-2">
+                  <button
+                    onClick={openPaymentModal}
+                    className="btn-3d w-full py-3.5 px-6 font-heading font-extrabold text-sm sm:text-base flex items-center justify-center gap-2.5 group cursor-pointer select-none"
+                  >
+                    <span className="tracking-wide uppercase">Get Instant Access — {formatPrice(FRONT_END_PRICE)}</span>
+                    <Download size={17} className="group-hover:translate-y-0.5 transition-transform shrink-0 stroke-[2.5]" />
+                  </button>
+                  <p className="mt-2 text-[11px] text-zinc-500 font-medium">
+                    <span className="line-through text-zinc-400 mr-1">{formatPrice(FRONT_END_ORIGINAL_PRICE)}</span>
+                    <span className="text-emerald-700 font-bold">66% OFF</span> • Lifetime Access • 7-Day Money-Back Guarantee
                   </p>
                 </div>
 
@@ -389,7 +404,7 @@ const LandingPage: React.FC = () => {
                       {
                         num: '04',
                         icon: '📁',
-                        title: '3 Freelance Interior Design Projects ($200 Value)'
+                        title: 'Freelance Interior Design Projects ($1,000 Value)'
                       },
                       {
                         num: '05',
@@ -523,7 +538,7 @@ const LandingPage: React.FC = () => {
                       <h3 className="text-base font-heading font-bold text-zinc-950 mb-1">3 Interior Design Freelance Projects</h3>
                       <p className="text-xs sm:text-sm text-zinc-600 mb-3">Freelance paid projects to every student to gather real experience</p>
                       <div className="flex flex-wrap items-center gap-3">
-                        <span className="inline-flex items-center gap-1.5 bg-orange-500 text-white text-xs sm:text-sm font-heading font-bold px-4 py-1.5 rounded-full shadow-xs">Worth $200</span>
+                        <span className="inline-flex items-center gap-1.5 bg-orange-500 text-white text-xs sm:text-sm font-heading font-bold px-4 py-1.5 rounded-full shadow-xs">Worth $1,000</span>
                         <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-700">
                           <ShieldCheck size={14} className="shrink-0" /> Certificate on Completion
                         </span>
@@ -787,7 +802,7 @@ const LandingPage: React.FC = () => {
               <div className="px-3 sm:px-4">
                 <div className="text-center mb-6">
                   <div className="inline-flex items-center gap-1.5 px-3 py-0.5 bg-zinc-950 text-white rounded-full text-[10px] sm:text-xs font-mono uppercase tracking-wider mb-1.5">
-                    <Gift size={13} /> $626+ WORTH BONUSES FREE TODAY
+                    <Gift size={13} /> $1,426+ WORTH BONUSES FREE TODAY
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-heading font-bold text-zinc-950">
                     Unlock 6 Exclusive Super-Bonuses

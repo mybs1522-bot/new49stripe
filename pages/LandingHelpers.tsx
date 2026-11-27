@@ -242,7 +242,7 @@ export const FREE_BONUSES = [
   {
     id: "b3",
     title: "3 Freelance Interior Design Projects",
-    worth: "$200",
+    worth: "$1,000",
     desc: "Real-world freelance interior design projects to gather practical experience and build a client-ready portfolio with confidence.",
     icon: "📋",
     badge: "HIGH EARNING"

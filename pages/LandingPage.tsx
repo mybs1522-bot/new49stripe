@@ -312,7 +312,7 @@ const LandingPage: React.FC = () => {
                   <HeroReelPlayer
                     aspect="landscape"
                     poster="/videos/hero-sales-poster.jpg"
-                    bunnyEmbed="https://iframe.mediadelivery.net/embed/494628/c9b504cf-3545-42e2-8638-50fe79198928"
+                    bunnyEmbed="https://iframe.mediadelivery.net/embed/494628/3c7fcde8-d05d-4877-adc3-670947e72db3"
                     bunnyPrimary
                   />
 

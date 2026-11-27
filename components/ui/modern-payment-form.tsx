@@ -26,6 +26,8 @@ function PayPalButton({ email, onSuccess, amount }: { email: string; onSuccess: 
   onSuccessRef.current = onSuccess;
   const emailRef = useRef(email);
   emailRef.current = email;
+  const amountRef = useRef(amount);
+  amountRef.current = amount;
 
   useEffect(() => {
     if (!PAYPAL_CLIENT_ID) { setPpError('not-configured'); return; }
@@ -40,18 +42,18 @@ function PayPalButton({ email, onSuccess, amount }: { email: string; onSuccess: 
   useEffect(() => {
     if (!ppReady || !containerRef.current) return;
     containerRef.current.innerHTML = '';
-    const amountVal = amount.replace(/[^\d.]/g, '');
+
     (window as any).paypal.Buttons({
       fundingSource: (window as any).paypal.FUNDING.PAYPAL,
       style: { layout: 'vertical', color: 'blue', shape: 'rect', label: 'paypal', height: 52 },
       createOrder: (_: any, actions: any) =>
         actions.order.create({
-          purchase_units: [{ amount: { value: amountVal }, description: 'Avada Design Bundle – All Courses' }],
+          purchase_units: [{ amount: { value: amountRef.current.replace(/[^\d.]/g, '') }, description: 'Avada Design Bundle – All Courses' }],
           payer: { email_address: emailRef.current },
         }),
       onApprove: async (_: any, actions: any) => {
         await actions.order.capture();
-        if ((window as any).fbq) (window as any).fbq('track', 'Purchase', { value: 49, currency: 'USD' });
+        if ((window as any).fbq) (window as any).fbq('track', 'Purchase', { value: parseFloat(amountRef.current.replace(/[^\d.]/g, '')) || 27, currency: 'USD' });
         onSuccessRef.current();
       },
       onError: (e: any) => console.error('[PayPal]', e),
@@ -279,7 +281,7 @@ export default function ModernPaymentForm({
   email,
   onSuccess,
   onBack,
-  amount = "$9",
+  amount = "$27",
   bare = false,
 }: ModernPaymentFormProps) {
   const wrap = (content: React.ReactNode) =>

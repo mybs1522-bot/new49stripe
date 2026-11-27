@@ -428,6 +428,33 @@ const LandingPage: React.FC = () => {
                   />
                 </div>
 
+                {/* $1,000 Worth of Freelance Projects Callout (Above Live Doubt Classes) */}
+                <div className="max-w-lg mx-auto mb-6 px-2">
+                  <div className="relative overflow-hidden rounded-2xl border-2 border-amber-300/90 bg-gradient-to-br from-amber-50 via-white to-emerald-50/70 p-4 sm:p-5 text-left shadow-sm">
+                    <div className="flex items-start gap-3.5">
+                      <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-zinc-950 text-xl shadow-xs">
+                        💼
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
+                            Learn, Work &amp; Earn
+                          </span>
+                          <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-100/80 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-900">
+                            COMMUNITY BENEFIT
+                          </span>
+                        </div>
+                        <h3 className="font-heading text-base sm:text-lg font-extrabold text-zinc-950 leading-snug">
+                          $1,000 Worth of Freelance Projects to Every Student in Our Community
+                        </h3>
+                        <p className="mt-1 text-xs sm:text-sm text-zinc-600 leading-relaxed">
+                          Don&apos;t just watch tutorials — get real freelance projects inside our community so you can <strong className="text-zinc-950">Learn, Work &amp; Earn</strong> from day one.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
                 {/* Live Doubt Classes Graphic */}
                 <div className="max-w-xl mx-auto mb-5 px-2 flex justify-center">
                   <LiveClassesBanner onClick={openPaymentModal} className="max-w-[500px] drop-shadow-sm" />

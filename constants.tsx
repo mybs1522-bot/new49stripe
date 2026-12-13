@@ -219,7 +219,11 @@ const RAW_COURSES: Course[] = [
 ];
 
 // --- AUTO-FIX LOGIC ---
+// Optimized local copies (WebP) of the three front-end course thumbnails
+const LOCAL_THUMBS: Record<string, string> = { '3': '/landing/course-3.webp', '5': '/landing/course-5.webp', '7': '/landing/course-7.webp' };
+
 export const COURSES = RAW_COURSES.map(course => {
+  if (LOCAL_THUMBS[course.id]) return { ...course, imageUrl: LOCAL_THUMBS[course.id] };
   let url = course.imageUrl;
   if (url.includes('drive.google.com') && url.includes('/file/d/')) {
     const idMatch = url.match(/\/d\/([^/]+)/);

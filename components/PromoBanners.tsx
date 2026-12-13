@@ -59,11 +59,11 @@ const Canvas: React.FC<{
 /* ═══ LIVE CLASSES — EVERY WEEK ═══ */
 
 const FAN = [
-  { src: '/renders/RENDER-9.jpg', angle: -34 },
-  { src: '/renders/RENDER-2.jpg', angle: -17 },
-  { src: '/renders/RENDER-6.jpg', angle: 0 },
-  { src: '/renders/RENDER-11.jpg', angle: 17 },
-  { src: '/renders/RENDER-16.jpg', angle: 32 },
+  { src: '/renders/RENDER-9.webp', angle: -34 },
+  { src: '/renders/RENDER-2.webp', angle: -17 },
+  { src: '/renders/RENDER-6.webp', angle: 0 },
+  { src: '/renders/RENDER-11.webp', angle: 17 },
+  { src: '/renders/RENDER-16.webp', angle: 32 },
 ];
 
 export const LiveClassesBanner: React.FC<BannerProps> = ({ onClick, className }) => (
@@ -94,7 +94,7 @@ export const LiveClassesBanner: React.FC<BannerProps> = ({ onClick, className })
         >
           <div className="rounded-t-[10px] bg-[#0b0b0c] p-[21px] pb-[19px] shadow-[0_18px_40px_rgba(0,0,0,0.25)]">
             <motion.img
-              src="/promo/live-grid.jpg"
+              src="/promo/live-grid.webp"
               alt=""
               draggable={false}
               className="block h-[187px] w-[334px] object-cover"
@@ -141,7 +141,7 @@ const TOOLS = [
 
 ];
 
-const ROOM = '/renders/RENDER-22.jpg';
+const ROOM = '/renders/RENDER-22.webp';
 
 /* Laptop drawn in the banner's own coordinates; the screen wipes from a line sketch to the render. */
 const Laptop: React.FC<{ shown: boolean }> = ({ shown }) => {
@@ -246,7 +246,7 @@ export const RendersBanner: React.FC<BannerProps> = ({ onClick, className }) => 
 
         {/* Exterior and interior photos */}
         {[
-          { src: '/renders/RENDER-16.jpg', left: 236, top: 10, w: 220, h: 140, rot: -2.5, d: 0.2 },
+          { src: '/renders/RENDER-16.webp', left: 236, top: 10, w: 220, h: 140, rot: -2.5, d: 0.2 },
           { src: ROOM, left: 244, top: 140, w: 228, h: 172, rot: 3, d: 0.35 },
         ].map((p) => (
           <motion.div
@@ -274,7 +274,7 @@ export const RendersBanner: React.FC<BannerProps> = ({ onClick, className }) => 
               transition={{ type: 'spring', stiffness: 420, damping: 22, delay: 0.9 + i * 0.05 }}
             >
               <img
-                src={`/promo/logos/${id}.png`}
+                src={`/promo/logos/${id}.webp`}
                 alt=""
                 draggable={false}
                 className="mt-[4px] h-[38px] w-[40px] [mask-image:radial-gradient(closest-side,#000_72%,transparent)]"

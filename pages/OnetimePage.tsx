@@ -7,6 +7,7 @@ import { chargeSavedCardUpsell } from "../services/stripe";
 import { sendStageEmail } from "../services/email";
 import FunnelProgressBar from "../components/FunnelProgressBar";
 import { useCurrency } from "../contexts/CurrencyContext";
+import { trackMeta } from "../lib/meta";
 
 const OnetimePage: React.FC = () => {
   const navigate = useNavigate();
@@ -26,7 +27,7 @@ const OnetimePage: React.FC = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    if ((window as any).fbq) (window as any).fbq("track", "ViewContent", { content_name: "Avada Upsell", value: UPSELL_PRICE, currency: "USD" });
+    trackMeta("ViewContent", { content_name: "Avada Upsell", value: UPSELL_PRICE, currency: "USD" });
   }, []);
 
   // 15-minute countdown timer (resets on page load)
@@ -49,7 +50,6 @@ const OnetimePage: React.FC = () => {
   const f = (v: number) => v.toString().padStart(2, "0");
 
   const handleSuccess = (newCustomerId?: string, newPaymentMethodId?: string) => {
-    if ((window as any).fbq) (window as any).fbq("track", "Purchase", { value: UPSELL_PRICE, currency: "USD" });
     sendStageEmail(email, 'full');
     navigate("/offer", { state: { customerId: newCustomerId ?? customerId, paymentMethodId: newPaymentMethodId ?? paymentMethodId, paymentIntentId, email, purchased: [...prevPurchased, 'full'] } });
   };

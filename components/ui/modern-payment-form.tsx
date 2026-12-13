@@ -13,6 +13,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { FaPaypal } from "react-icons/fa";
 import { Lock, ShieldCheck, Loader2 } from "lucide-react";
+import { trackMeta, trackPurchase, setMetaEmail } from "@/lib/meta";
 
 const PAYPAL_CLIENT_ID = 'AWfIxiBeqQ5trh_bHZddIyMxwiXLEfmX0hKQdZfP0SxiupVbbT07-Z9PFihDwcblTUJqF79zs3y8f0eu';
 
@@ -51,9 +52,10 @@ function PayPalButton({ email, onSuccess, amount }: { email: string; onSuccess: 
           purchase_units: [{ amount: { value: amountRef.current.replace(/[^\d.]/g, '') }, description: 'Avada Design Bundle – All Courses' }],
           payer: { email_address: emailRef.current },
         }),
-      onApprove: async (_: any, actions: any) => {
+      onApprove: async (data: any, actions: any) => {
         await actions.order.capture();
-        if ((window as any).fbq) (window as any).fbq('track', 'Purchase', { value: parseFloat(amountRef.current.replace(/[^\d.]/g, '')) || 27, currency: 'USD' });
+        // event ID = PayPal order ID, matching the server Purchase from paypal-webhook
+        trackPurchase(data?.orderID, parseFloat(amountRef.current.replace(/[^\d.]/g, '')) || 27, emailRef.current);
         onSuccessRef.current();
       },
       onError: (e: any) => console.error('[PayPal]', e),
@@ -166,7 +168,8 @@ function CheckoutForm({ email, onSuccess, onBack, amount }: CheckoutFormProps) {
     const cardElement = elements.getElement(CardNumberElement);
     if (!cardElement) return;
 
-    if ((window as any).fbq) (window as any).fbq('track', 'AddPaymentInfo');
+    setMetaEmail(email);
+    trackMeta('AddPaymentInfo', { value: parseFloat(amount.replace(/[^\d.]/g, '')) || 0, currency: 'USD' });
     setIsLoading(true);
     setMessage("");
 
@@ -193,8 +196,9 @@ function CheckoutForm({ email, onSuccess, onBack, amount }: CheckoutFormProps) {
       setMessage(error.message ?? "Payment failed. Please try again.");
       setIsLoading(false);
     } else if (paymentIntent?.status === "succeeded") {
-      const numericAmount = parseInt(amount.replace(/[^0-9]/g, ''), 10) || 9;
-      if ((window as any).fbq) (window as any).fbq('track', 'Purchase', { value: numericAmount, currency: 'USD' });
+      const numericAmount = parseFloat(amount.replace(/[^0-9.]/g, '')) || 9;
+      // event ID = PaymentIntent ID, matching the server Purchase from stripe-webhook
+      trackPurchase(paymentIntent.id, numericAmount, email);
       // Extract the payment method ID from the confirmed intent so upsell pages
       // can charge it directly without waiting for Stripe's async card-save flow.
       const paymentMethodId = typeof paymentIntent.payment_method === 'string'

@@ -32,13 +32,31 @@ async function stripeGet(endpoint: string, params?: Record<string, string>) {
   return res.json();
 }
 
+
+// Visitor details for Meta's Conversions API, kept on the PaymentIntent so the webhook can send a well-matched Purchase
+function fbMetadata(req: Request, fb: any): Record<string, string> {
+  const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || '';
+  const m: Record<string, string> = {
+    'metadata[fb_ip]': ip,
+    'metadata[fb_ua]': (req.headers.get('user-agent') ?? '').slice(0, 450),
+    'metadata[fb_fbp]': String(fb?.fbp ?? '').slice(0, 450),
+    'metadata[fb_fbc]': String(fb?.fbc ?? '').slice(0, 450),
+    'metadata[fb_vid]': String(fb?.external_id ?? '').slice(0, 100),
+    'metadata[fb_cc]': String(fb?.country ?? '').slice(0, 2),
+    'metadata[fb_url]': String(fb?.event_source_url ?? '').slice(0, 450),
+  };
+  for (const k of Object.keys(m)) if (!m[k]) delete m[k];
+  return m;
+}
+
 serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
 
   try {
-    const { email, amount, currency, paymentIntentId } = await req.json();
+    const { email, amount, currency, paymentIntentId, fb } = await req.json();
+    const fbMeta = fbMetadata(req, fb);
     let numericAmount = 900; // default $9
     if (amount) {
       const cleanAmount = amount.replace(/[^0-9.]/g, '');
@@ -62,6 +80,7 @@ serve(async (req: Request) => {
       const updated = await stripePost(`/payment_intents/${paymentIntentId}`, {
         customer: customerId,
         receipt_email: email || '',
+        ...fbMeta,
       });
       if (updated.error) {
         throw new Error(updated.error.message);
@@ -83,6 +102,7 @@ serve(async (req: Request) => {
       'metadata[product]': 'Avada Design Bundle',
       'metadata[email]': email || '',
       payment_method_configuration: 'pmc_1TVz0fGGsoQTkhyve6oTQ6jG',
+      ...fbMeta,
     };
     if (customerId) piParams.customer = customerId;
     if (email) piParams.receipt_email = email;

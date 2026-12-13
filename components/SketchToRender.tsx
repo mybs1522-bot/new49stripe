@@ -104,13 +104,13 @@ const CompareSlider: React.FC<{ id: string; title: string; tool: string; onDone:
         draggable={false}
       />
 
-      <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-zinc-900 shadow">
+      <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11.5px] font-bold uppercase tracking-wide text-zinc-900 shadow">
         SketchUp model
       </span>
-      <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-zinc-950/85 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-amber-300 shadow">
+      <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-zinc-950/85 px-2.5 py-1 text-[11.5px] font-bold uppercase tracking-wide text-emerald-300 shadow">
         Final render
       </span>
-      <span className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1.5 rounded-md bg-zinc-950/80 px-2 py-1 font-mono text-[10px] text-zinc-200">
+      <span className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1.5 rounded-md bg-zinc-950/80 px-2 py-1 text-[12px] font-medium text-zinc-100">
         <span className="size-1.5 rounded-full bg-emerald-400" />
         {title} · {tool}
       </span>
@@ -139,13 +139,13 @@ export const SketchToRenderShowcase: React.FC = () => {
   return (
     <div className="w-full">
       <div className="mb-4 px-3 text-center sm:px-4">
-        <span className="mb-2 inline-block rounded-full border border-zinc-700 bg-zinc-800 px-3 py-0.5 font-mono text-[10px] font-medium text-zinc-300 sm:text-xs">
+        <span className="eyebrow mb-1 rounded-full bg-white/10 px-3 py-1.5 text-emerald-300">
           Student Work · SketchUp → Render
         </span>
-        <h2 className="font-heading text-2xl font-bold leading-tight text-white sm:text-3xl">
-          What our students <span className="text-amber-400">create</span>
+        <h2 className="h2 !text-white">
+          What our students <span className="text-emerald-400">create</span>
         </h2>
-        <p className="mx-auto mt-1.5 max-w-md text-sm text-zinc-400">
+        <p className="mx-auto mt-2.5 max-w-md text-[15px] leading-relaxed text-slate-400">
           Every student project starts as a SketchUp model and ends as a photoreal render. Drag to compare.
         </p>
       </div>
@@ -162,19 +162,19 @@ export const SketchToRenderShowcase: React.FC = () => {
             type="button"
             onClick={() => setActive(i)}
             className={`group w-[82%] shrink-0 snap-center cursor-pointer rounded-xl border bg-zinc-900 p-1.5 text-left transition-colors sm:w-[360px] ${
-              i === active ? 'border-amber-400' : 'border-zinc-800 hover:border-zinc-600'
+              i === active ? 'border-emerald-400' : 'border-zinc-800 hover:border-zinc-600'
             }`}
           >
             <div className="relative grid grid-cols-2 gap-1.5">
               <img src={src(p.id, 'sketch')} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-lg object-cover" draggable={false} />
               <img src={src(p.id, 'render')} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-lg object-cover" draggable={false} />
-              <span className="absolute left-1/2 top-1/2 flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-zinc-900 bg-amber-400 text-zinc-950 shadow-lg transition-transform group-hover:scale-110">
+              <span className="absolute left-1/2 top-1/2 flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-zinc-900 bg-emerald-400 text-zinc-950 shadow-lg transition-transform group-hover:scale-110">
                 <ArrowRight className="size-3.5 stroke-[3]" />
               </span>
             </div>
-            <div className="flex items-center justify-between px-1 pb-0.5 pt-1.5 font-mono text-[10px]">
+            <div className="flex items-center justify-between px-1 pb-0.5 pt-1.5 text-[12.5px]">
               <span className="font-semibold text-zinc-100">{p.title}</span>
-              <span className="text-zinc-500">{p.tool}</span>
+              <span className="text-zinc-400">{p.tool}</span>
             </div>
           </button>
         ))}

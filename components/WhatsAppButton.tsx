@@ -1,4 +1,5 @@
 import React from 'react';
+import { trackMeta } from '../lib/meta';
 import { MessageCircle } from 'lucide-react';
 
 interface WhatsAppButtonProps {
@@ -11,9 +12,7 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({ visible = true }
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=Hi, I have a question about the design courses.`;
 
     const handleWhatsAppClick = () => {
-        if (typeof window !== 'undefined' && (window as any).fbq) {
-            (window as any).fbq('track', 'Contact');
-        }
+        trackMeta('Contact');
     };
 
     return (

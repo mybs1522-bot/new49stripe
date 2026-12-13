@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { trackMeta } from '../lib/meta';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Sparkles, Download, X, Mail, Phone, Loader2, Check, Star, ChevronDown, Users, User } from 'lucide-react';
 import { Logo } from './LandingHelpers';
@@ -489,7 +490,7 @@ const SketchupLandingPage: React.FC = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    if ((window as any).fbq) (window as any).fbq('track', 'ViewContent', { content_name: 'Sketchup Free Promo' });
+    trackMeta('ViewContent', { content_name: 'Sketchup Free Promo' });
   }, []);
 
   useEffect(() => {
@@ -509,7 +510,7 @@ const SketchupLandingPage: React.FC = () => {
   const f = (val: number) => val.toString().padStart(2, '0');
 
   const handleOpenModal = () => {
-    if ((window as any).fbq) (window as any).fbq('track', 'Lead');
+    trackMeta('Lead');
     setShowModal(true);
   };
 

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Sparkles, Timer, CheckCircle2, Download, Mail, Check, ArrowLeft } from "lucide-react";
 import ModernPaymentForm from "../components/ui/modern-payment-form";
 import { useNavigate } from "react-router-dom";
+import { trackMeta } from "../lib/meta";
 
 const SketchupPage: React.FC = () => {
   const navigate = useNavigate();
@@ -14,7 +15,7 @@ const SketchupPage: React.FC = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    if ((window as any).fbq) (window as any).fbq("track", "ViewContent", { content_name: "Sketchup Free Tier", value: 1.56, currency: "USD" });
+    trackMeta("ViewContent", { content_name: "Sketchup Free Tier", value: 1.56, currency: "USD" });
   }, []);
 
   useEffect(() => {
@@ -30,7 +31,6 @@ const SketchupPage: React.FC = () => {
 
   const handleSuccess = (customerId?: string, paymentMethodId?: string, paymentIntentId?: string) => {
     console.log('[SketchupCheckoutPage] Payment succeeded. customerId:', customerId, 'paymentMethodId:', paymentMethodId, 'paymentIntentId:', paymentIntentId);
-    if ((window as any).fbq) (window as any).fbq("track", "Purchase", { value: 1.56, currency: "USD" });
     // Redirect to upsell page, passing customerId, paymentMethodId, and paymentIntentId via state for one-click upsell
     navigate("/", { state: { customerId, paymentMethodId, paymentIntentId } });
   };

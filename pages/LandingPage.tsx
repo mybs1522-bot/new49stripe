@@ -1,19 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  Star, CheckCircle, CheckCircle2, X, ChevronDown,
-  Download, Zap, Gift, MessageCircle, Check, ShieldCheck
-} from 'lucide-react';
+import { Star, X, ChevronDown, ArrowRight, Zap, Gift, MessageCircle, Check, ShieldCheck, Lock } from 'lucide-react';
 import { FRONT_END_COURSES, FRONT_END_PRICE, FRONT_END_ORIGINAL_PRICE } from '../constants';
 import { useCurrency } from '../contexts/CurrencyContext';
-import { HeroReelPlayer } from '../components/HeroReelPlayer';
+import { HeroIntro, OfferBar } from '../components/HeroIntro';
+import { trackMeta } from '../lib/meta';
 import { AnimatedPriceSlash } from '../components/AnimatedPriceSlash';
 import { LiveClassesBanner, RendersBanner } from '../components/PromoBanners';
 import { SketchToRenderShowcase } from '../components/SketchToRender';
 import TeamSection from '../components/ui/team';
 import {
-  Logo, Pattern,
+  Logo,
   WHO_IS_THIS_FOR, TRANSFORMATION_STORIES,
   FREE_BONUSES, TESTIMONIALS_LANDING, FAQ_ITEMS_LANDING,
   SocialCommentsSlider
@@ -30,7 +28,7 @@ const getSameDayDate = () => {
 };
 
 /* ─── Sticky-bar label that flips between two calls to action ─── */
-const STICKY_LABELS = ['Start Earning', 'Download Now'];
+const STICKY_LABELS = ['Get Access', 'Start Today'];
 const RotatingCtaLabel = () => {
   const [i, setI] = useState(0);
   useEffect(() => {
@@ -58,87 +56,104 @@ const RotatingCtaLabel = () => {
   );
 };
 
-/* ─── REUSABLE PREMIUM CTA WITH TIMER (COMPACT CONVERSION-OPTIMIZED) ─── */
+/* ─── Shared section heading ─── */
+const SectionHead = ({
+  eyebrow,
+  title,
+  sub,
+  dark = false,
+}: {
+  eyebrow: React.ReactNode;
+  title: React.ReactNode;
+  sub?: React.ReactNode;
+  dark?: boolean;
+}) => (
+  <div className="mx-auto mb-7 max-w-xl text-center">
+    <span className={`eyebrow rounded-full px-3 py-1.5 ${dark ? 'bg-white/10 text-emerald-300' : 'bg-emerald-50 text-emerald-700'}`}>{eyebrow}</span>
+    <h2 className={`h2 mt-3 ${dark ? '!text-white' : ''}`}>{title}</h2>
+    {sub && <p className={`mt-2.5 text-[15px] leading-relaxed ${dark ? 'text-slate-400' : 'text-slate-600'}`}>{sub}</p>}
+  </div>
+);
+
+const two = (v: number) => v.toString().padStart(2, '0');
+
+/* ─── Main offer box: urgency, price, big green button, trust ─── */
 const CtaWithTimer = ({
   timeLeft,
   onClick,
   variant = 'default',
-  title = 'GET ALL 3 COURSES NOW',
+  title = 'Get All 3 Courses Now',
 }: {
   timeLeft?: { h: number; m: number; s: number };
   onClick: () => void;
   variant?: 'default' | 'dark' | 'white';
   title?: string;
 }) => {
-  const f = (v: number) => v.toString().padStart(2, '0');
   const isDark = variant === 'dark';
-
   return (
-    <div className={`border ${
-      isDark
-        ? 'border-zinc-800 bg-zinc-900 text-white'
-        : 'border-zinc-200/90 bg-white text-zinc-950 shadow-md'
-    } rounded-2xl p-3.5 sm:p-5 relative overflow-hidden max-w-lg mx-auto text-center`}>
-      <div className="relative z-10 flex flex-col items-center gap-2.5 sm:gap-3">
-
-        {/* Compact Urgency & Live Countdown Bar */}
-        <div className={`w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border text-xs ${
-          isDark
-            ? 'bg-zinc-950/80 border-zinc-800 text-zinc-200'
-            : 'bg-red-50/90 border-red-200/70 text-red-950'
-        }`}>
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="size-2 rounded-full bg-red-500 animate-pulse shrink-0" />
-            <span className="font-heading font-bold text-[11px] sm:text-xs leading-tight text-left">
-              Limited Time Offer • <span className="whitespace-nowrap">Ends {getSameDayDate()}</span>
+    <div
+      className={`mx-auto max-w-md rounded-3xl border p-4 text-center sm:p-5 ${
+        isDark
+          ? 'border-slate-700 bg-slate-900 text-white'
+          : 'border-slate-200 bg-white text-slate-950 shadow-[0_24px_60px_-28px_rgba(15,23,42,0.35)]'
+      }`}
+    >
+      <div className="flex flex-col items-center gap-3">
+        {/* Urgency row */}
+        <div
+          className={`flex w-full items-center justify-between gap-2 rounded-2xl px-3 py-2 ${
+            isDark ? 'bg-slate-950/70 text-slate-200' : 'bg-red-50 text-red-900'
+          }`}
+        >
+          <span className="flex min-w-0 items-center gap-2 text-left text-[13px] font-semibold leading-tight">
+            <span className="relative flex size-2 shrink-0">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-500 opacity-75" />
+              <span className="relative inline-flex size-2 rounded-full bg-red-500" />
             </span>
-          </div>
-
+            <span>
+              Offer ends <span className="whitespace-nowrap">{getSameDayDate()}</span>
+            </span>
+          </span>
           {timeLeft && (
-            <div className={`flex items-center gap-1 font-mono text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-md border shrink-0 ${
-              isDark
-                ? 'bg-zinc-900 border-zinc-700 text-amber-400'
-                : 'bg-white border-red-200 text-red-600 shadow-2xs'
-            }`}>
-              <span>{f(timeLeft.h)}h</span>
-              <span className="text-zinc-400">:</span>
-              <span>{f(timeLeft.m)}m</span>
-              <span className="text-zinc-400">:</span>
-              <span className="text-red-500 font-extrabold">{f(timeLeft.s)}s</span>
-            </div>
+            <span className="tnum shrink-0 rounded-lg bg-red-600 px-2 py-1 text-[13px] font-bold text-white">
+              {two(timeLeft.h)}:{two(timeLeft.m)}:{two(timeLeft.s)}
+            </span>
           )}
         </div>
 
-        {/* Pricing Anchor with Animated Viewport Slash & Sale Reveal */}
         <AnimatedPriceSlash isDark={isDark} />
 
-        {/* High Conversion 3D Action Button */}
-        <button
-          onClick={onClick}
-          className={`w-full py-3.5 sm:py-4 px-5 font-heading font-extrabold text-sm sm:text-base flex items-center justify-center gap-2.5 group cursor-pointer select-none ${
-            isDark ? 'btn-3d-light' : 'btn-3d'
-          }`}
-        >
-          <span className="tracking-wide uppercase">{title}</span>
-          <Download size={18} className="group-hover:translate-y-0.5 transition-transform shrink-0 stroke-[2.5]" />
+        <button onClick={onClick} className="btn-cta group cursor-pointer select-none gap-2 px-5 py-4 text-[17px] font-extrabold tracking-tight">
+          <span>{title}</span>
+          <ArrowRight size={19} className="shrink-0 stroke-[2.75] transition-transform group-hover:translate-x-0.5" />
         </button>
 
-        {/* Compact Trust Points */}
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[10px] sm:text-[11px] text-zinc-500 font-medium">
-          <span className="inline-flex items-center gap-1">
-            <CheckCircle2 size={12} className="text-emerald-600 shrink-0" /> Instant Access
-          </span>
-          <span className="text-zinc-300">•</span>
-          <span className="inline-flex items-center gap-1">
-            <CheckCircle2 size={12} className="text-emerald-600 shrink-0" /> Free AI Software
-          </span>
-          <span className="text-zinc-300">•</span>
-          <span className="inline-flex items-center gap-1">
-            <CheckCircle2 size={12} className="text-emerald-600 shrink-0" /> 7-Day Money-Back
-          </span>
+        <div className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] font-medium ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+          <span className="inline-flex items-center gap-1"><Check size={15} className="shrink-0 stroke-[3] text-emerald-500" />Instant Access</span>
+          <span className="inline-flex items-center gap-1"><Check size={15} className="shrink-0 stroke-[3] text-emerald-500" />Free AI Software</span>
+          <span className="inline-flex items-center gap-1"><Check size={15} className="shrink-0 stroke-[3] text-emerald-500" />7-Day Money-Back</span>
         </div>
-
+        <div className={`-mt-1 flex items-center justify-center gap-1.5 text-[12px] font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+          <Lock size={12} className="shrink-0" /> Secure checkout · One-time payment
+        </div>
       </div>
+    </div>
+  );
+};
+
+/* ─── Slim button + one reassurance line, for between sections (keeps the big box from repeating) ─── */
+const InlineCta = ({ onClick, label, dark = false }: { onClick: () => void; label: string; dark?: boolean }) => {
+  const { formatPrice } = useCurrency();
+  return (
+    <div className="mx-auto mt-7 max-w-md text-center">
+      <button onClick={onClick} className="btn-cta group cursor-pointer select-none gap-2 px-5 py-3.5 text-[16px] font-extrabold tracking-tight">
+        <span>{label}</span>
+        <ArrowRight size={18} className="shrink-0 stroke-[2.75] transition-transform group-hover:translate-x-0.5" />
+      </button>
+      <p className={`mt-2.5 text-[13px] font-medium ${dark ? 'text-slate-400' : 'text-slate-500'}`}>
+        <span className="line-through">{formatPrice(FRONT_END_ORIGINAL_PRICE)}</span>{' '}
+        <strong className={dark ? 'text-white' : 'text-slate-900'}>{formatPrice(FRONT_END_PRICE)}</strong> one-time · 7-day money-back guarantee
+      </p>
     </div>
   );
 };
@@ -170,9 +185,9 @@ const ChangingAudienceText: React.FC = () => {
   }, [audiences.length]);
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs sm:text-sm text-zinc-700 font-medium mb-3.5 px-2">
-      <span className="font-heading font-medium text-zinc-600">This course is perfect for</span>
-      <span className="inline-flex items-center justify-center min-w-[130px] sm:min-w-[155px] h-7 px-3 bg-zinc-100 border border-zinc-200/90 rounded-full font-heading font-bold text-zinc-950 shadow-2xs overflow-hidden">
+    <div className="mb-4 flex flex-wrap items-center justify-center gap-2 px-2 text-[15px] font-medium text-slate-600">
+      <span>This course is perfect for</span>
+      <span className="inline-flex h-8 min-w-[160px] items-center justify-center overflow-hidden rounded-full bg-slate-950 px-3.5 font-bold text-white">
         <span
           className={`inline-block transition-transform transition-opacity duration-200 ease-out ${
             isTransitioning ? 'opacity-0 -translate-y-2' : 'opacity-100 translate-y-0'
@@ -181,6 +196,77 @@ const ChangingAudienceText: React.FC = () => {
           {audiences[index]}
         </span>
       </span>
+    </div>
+  );
+};
+
+/* ─── Autoplaying muted video that only downloads when it is about to scroll into view ─── */
+const LazyAutoplayVideo: React.FC<{ src: string; className?: string }> = ({ src, className }) => {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (!('IntersectionObserver' in window)) { setNear(true); return; }
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setNear(true); v.play().catch(() => {}); } else if (!v.paused) v.pause();
+    }, { rootMargin: '400px 0px' });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <video
+      ref={ref}
+      src={near ? src : undefined}
+      autoPlay
+      loop
+      muted
+      playsInline
+      preload={near ? 'auto' : 'none'}
+      className={className}
+    />
+  );
+};
+
+/* ─── Value stack: everything in the bundle added up against today's price ─── */
+const ValueStack: React.FC = () => {
+  const { formatPrice } = useCurrency();
+  const coursesValue = FRONT_END_COURSES.reduce((sum, c) => sum + (c.originalPrice || 0), 0);
+  const bonusRows = FREE_BONUSES.filter((b) => /^\$[\d,]+$/.test(b.worth));
+  const total = coursesValue + bonusRows.reduce((sum, b) => sum + Number(b.worth.replace(/[^\d]/g, '')), 0);
+  return (
+    <div className="mx-auto mb-6 max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-[0_24px_60px_-28px_rgba(15,23,42,0.35)]">
+      <div className="bg-slate-950 px-4 py-3 text-center">
+        <span className="eyebrow text-emerald-300">Everything you get today</span>
+      </div>
+      <ul className="divide-y divide-slate-100 px-4">
+        <li className="flex items-center justify-between gap-3 py-3">
+          <span className="flex items-start gap-2.5 text-[15px] font-semibold leading-snug text-slate-900">
+            <Check className="mt-0.5 size-[18px] shrink-0 stroke-[3] text-emerald-600" />All 3 Core Courses: SketchUp, V-Ray &amp; D5 AI
+          </span>
+          <span className="tnum shrink-0 text-[14px] font-medium text-slate-400 line-through">{formatPrice(coursesValue)}</span>
+        </li>
+        {bonusRows.map((b) => (
+          <li key={b.id} className="flex items-center justify-between gap-3 py-3">
+            <span className="flex items-start gap-2.5 text-[15px] font-semibold leading-snug text-slate-900">
+              <Check className="mt-0.5 size-[18px] shrink-0 stroke-[3] text-emerald-600" />{b.title}
+            </span>
+            <span className="tnum shrink-0 text-[14px] font-medium text-slate-400 line-through">{b.worth}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="m-3 mt-1 flex items-center justify-between rounded-2xl bg-emerald-50 px-4 py-3">
+        <div>
+          <div className="text-[12px] font-semibold uppercase tracking-wide text-slate-500">Total value</div>
+          <div className="tnum font-display text-xl font-bold text-slate-400 line-through">
+            {formatPrice(total).replace(/\d+/, (n) => Number(n).toLocaleString('en-US'))}+
+          </div>
+        </div>
+        <div className="text-right">
+          <div className="text-[12px] font-bold uppercase tracking-wide text-emerald-700">Your price today</div>
+          <div className="tnum font-display text-4xl font-bold leading-none text-slate-950">{formatPrice(FRONT_END_PRICE)}</div>
+        </div>
+      </div>
     </div>
   );
 };
@@ -195,18 +281,27 @@ const LandingPage: React.FC = () => {
   });
 
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const heroCtaRef = useRef<HTMLAnchorElement>(null);
+  const [showSticky, setShowSticky] = useState(false);
+
+  // Sticky buy bar appears once the hero button has scrolled away (no doubled CTAs on the first screen)
+  useEffect(() => {
+    const el = heroCtaRef.current;
+    if (!el || !('IntersectionObserver' in window)) { setShowSticky(true); return; }
+    const io = new IntersectionObserver(([e]) => setShowSticky(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const [showExitModal, setShowExitModal] = useState(false);
   const [hasShownExitModal, setHasShownExitModal] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    if (typeof window !== 'undefined' && (window as any).fbq) {
-      (window as any).fbq('track', 'ViewContent', {
-        content_name: 'Avada Design — SketchUp + V-Ray + D5 Render AI',
-        value: FRONT_END_PRICE,
-        currency: 'USD'
-      });
-    }
+    trackMeta('ViewContent', {
+      content_name: 'Avada Design — SketchUp + V-Ray + D5 Render AI',
+      value: FRONT_END_PRICE,
+      currency: 'USD'
+    });
   }, []);
 
   // Timer Tick
@@ -227,7 +322,27 @@ const LandingPage: React.FC = () => {
       }
     };
     document.addEventListener('mouseleave', handleMouseLeave);
-    return () => document.removeEventListener('mouseleave', handleMouseLeave);
+
+    // Phones have no mouse: treat a quick flick back toward the top, after reading 40%+ of the page, as leaving
+    let lastY = window.scrollY, lastT = performance.now();
+    const onScroll = () => {
+      const y = window.scrollY, t = performance.now();
+      const speed = (lastY - y) / Math.max(t - lastT, 1); // px per ms, positive when scrolling up
+      const depth = y / Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      lastY = y; lastT = t;
+      let seen = false;
+      try { seen = sessionStorage.getItem('exitShown') === '1'; } catch { /* ignore */ }
+      if (!hasShownExitModal && !seen && speed > 3 && depth > 0.4) {
+        try { sessionStorage.setItem('exitShown', '1'); } catch { /* ignore */ }
+        setShowExitModal(true);
+        setHasShownExitModal(true);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      document.removeEventListener('mouseleave', handleMouseLeave);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, [hasShownExitModal]);
 
   // Lock body scroll when modal is active
@@ -246,663 +361,438 @@ const LandingPage: React.FC = () => {
 
   const openPaymentModal = () => {
     setShowExitModal(false);
-    if (typeof window !== 'undefined' && (window as any).fbq) {
-      (window as any).fbq('track', 'InitiateCheckout');
-    }
+    trackMeta('InitiateCheckout', { value: FRONT_END_PRICE, currency: 'USD' });
     navigate('/checkout');
   };
 
+  const ctaClick = (e: React.MouseEvent<HTMLAnchorElement>) => { e.preventDefault(); openPaymentModal(); };
+
   return (
-    <div className="relative min-h-screen bg-white text-zinc-950 font-sans selection:bg-zinc-200 selection:text-zinc-900 overflow-x-clip">
-      <div className="w-full relative z-10">
-        <div className="mx-auto px-4 md:max-w-4xl">
-          <main>
+    <div className="min-h-screen bg-white font-sans text-slate-900 overflow-x-clip">
+      <OfferBar timer={`${formatTime(timeLeft.h)}:${formatTime(timeLeft.m)}:${formatTime(timeLeft.s)}`} />
+      <main>
 
-            {/* ═══ 1. HERO SECTION ═══ */}
-            <section className="screen-line-before screen-line-after border-x border-grid pt-5 sm:pt-8 pb-8 bg-white text-center">
-              <div className="px-2 sm:px-4">
+        {/* ═══ 1. HERO ═══ */}
+        <section className="bg-gradient-to-b from-slate-50 to-white px-4 pb-8 pt-6 sm:pt-10">
+          <HeroIntro
+            price={formatPrice(FRONT_END_PRICE)}
+            originalPrice={formatPrice(FRONT_END_ORIGINAL_PRICE)}
+            onCta={ctaClick}
+            ctaRef={heroCtaRef}
+          />
 
-                {/* Badge */}
-                <div className="mb-5 phone-landing-1 inline-flex items-center gap-2 px-5 py-2 bg-zinc-900 rounded-full shadow-sm">
-                  <span className="text-[11px] sm:text-xs font-bold text-white tracking-wide">
-                    Start charging $500–$1,500 for designing and rendering.
+          {/* Proof strip */}
+          <div className="mx-auto mt-7 grid max-w-xl grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {[
+              { k: '50,000+', v: 'Students worldwide' },
+              { k: '3 in 1', v: 'SketchUp, V-Ray & D5 AI' },
+              { k: '15 Days', v: 'To job or business ready' },
+              { k: '24/7', v: 'WhatsApp support' },
+            ].map((x) => (
+              <div key={x.k} className="rounded-2xl border border-slate-200 bg-white px-3 py-3 text-center">
+                <div className="font-display text-xl font-bold text-slate-950">{x.k}</div>
+                <div className="mt-0.5 text-[12.5px] font-medium leading-snug text-slate-500">{x.v}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ═══ 2. SOCIAL PROOF: 50,000+ STUDENTS ═══ */}
+        <section className="px-4 pb-10 pt-2">
+            <div className="mx-auto max-w-3xl space-y-3">
+              <p className="h2 text-center">50,000+ Students Worldwide</p>
+              <img
+                src="/landing/students-collage.webp"
+                width={1200}
+                height={675}
+                alt="50,000+ Students Worldwide"
+                className="h-auto w-full rounded-3xl border border-slate-200"
+                loading="lazy"
+              />
+              <img
+                src="/landing/student-success.webp"
+                width={1200}
+                height={250}
+                alt="Student Success"
+                className="h-auto w-full rounded-3xl border border-slate-200"
+                loading="lazy"
+              />
+            </div>
+
+        </section>
+
+        {/* ═══ 2b. THE "WHY" STORY ═══ */}
+        <section className="px-4 pb-10 pt-4">
+          <div className="mx-auto max-w-xl rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_18px_50px_-30px_rgba(15,23,42,0.35)] sm:p-7">
+            <p className="text-[17px] font-bold text-slate-950">
+              Learn <span className="text-emerald-700">PDR</span> — Planning, Designing &amp; Rendering
+            </p>
+            <p className="mt-1 text-[15px] text-slate-500">
+              One bundle. Everything included. Only <strong className="text-slate-900">{formatPrice(FRONT_END_PRICE)}</strong>
+            </p>
+            <blockquote className="mt-4 border-l-4 border-emerald-500 pl-4 text-[16px] italic leading-relaxed text-slate-700">
+              "In our business of Architecture and Design, <strong className="not-italic text-slate-950">Planning, Design and Rendering</strong> matter the most."
+            </blockquote>
+            <p className="mt-4 text-[16px] text-slate-600">The question isn't <em>if</em> you can. It's...</p>
+            <p className="mt-1 font-display text-[26px] font-bold leading-tight text-red-600">How to do it FASTER?</p>
+            <div className="mt-3 flex items-start gap-3 rounded-2xl bg-slate-50 p-3.5">
+              <span className="mt-0.5 shrink-0 text-xl">🚀</span>
+              <p className="text-[15.5px] leading-relaxed text-slate-700">
+                That's exactly why we built this. A complete blueprint — from software basics to client-ready renders — designed to make you{' '}
+                <span className="font-bold text-slate-950 underline decoration-emerald-400 decoration-2 underline-offset-4">job or business ready in just 15 days.</span>
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ═══ 3. WHAT STUDENTS WRITE ═══ */}
+        <section className="bg-slate-50 py-10">
+          <SocialCommentsSlider />
+        </section>
+
+        {/* ═══ 4. STUDENT WORK: SKETCHUP → RENDER ═══ */}
+        <section className="bg-slate-950 py-12 text-white sm:py-16">
+          <SketchToRenderShowcase />
+          <div className="px-4">
+            <InlineCta onClick={openPaymentModal} label="I Want to Make Renders Like These" dark />
+          </div>
+        </section>
+
+        {/* ═══ 5. WHAT YOU GET + FIRST OFFER BOX ═══ */}
+        <section className="px-4 py-12 sm:py-16">
+          <SectionHead
+            eyebrow="✅ You'll Get"
+            title={<>Go from zero to <span className="text-emerald-600">client-ready 3D renders</span> in 15 days</>}
+            sub="With SketchUp, V-Ray & D5 Render AI."
+          />
+
+          <div className="mx-auto max-w-xl">
+            <ul className="mb-5 space-y-2.5 rounded-3xl bg-emerald-50 p-4 sm:p-5">
+              {[
+                'No design degree or experience needed',
+                'Charge $2,000–$5,000+ for full design projects',
+                `Lifetime access for a one-time ${formatPrice(FRONT_END_PRICE)}`,
+              ].map((t) => (
+                <li key={t} className="flex items-start gap-3 text-[16px] font-semibold leading-snug text-slate-950">
+                  <span className="mt-px flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-600">
+                    <Check className="size-3.5 stroke-[3.5] text-white" />
                   </span>
+                  {t}
+                </li>
+              ))}
+            </ul>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {[
+                { icon: '📐', title: 'All 3 Core Courses: SketchUp, V-Ray & D5 AI' },
+                { icon: '🛋️', title: '10,000+ Textures & 2,000+ 3D Models' },
+                { icon: '⚡', title: 'Free / Student Software Download Links' },
+                { icon: '📁', title: 'Freelance Interior Design Projects ($1,000 Value)' },
+                { icon: '💬', title: '24/7 Dedicated WhatsApp Team Support' },
+                { icon: '📜', title: 'Certified Digital Diploma & 7-Day Guarantee' },
+              ].map((pt) => (
+                <div key={pt.title} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[22px]">{pt.icon}</span>
+                  <span className="text-[15px] font-semibold leading-snug text-slate-900">{pt.title}</span>
                 </div>
+              ))}
+            </div>
 
-                {/* Main Headline */}
-                <h1 className="tracking-tight mb-2 w-full phone-landing-2">
-                  <span className="block text-3xl sm:text-5xl md:text-6xl font-display font-black text-zinc-950 leading-[1.1]">
-                    Learn to Design
-                  </span>
-                  <span className="block text-3xl sm:text-5xl md:text-6xl font-display font-black leading-[1.1] mt-1">
-                    <span className="text-emerald-600">Homes</span>
-                    <span className="text-zinc-950">, </span>
-                    <span className="text-emerald-600">Offices</span>
-                    {' '}<span className="italic font-serif text-zinc-700 font-normal text-2xl sm:text-4xl md:text-5xl">&amp;</span>{' '}
-                    <span className="text-emerald-600">Villas</span>
-                  </span>
-                </h1>
+            <div className="mt-7">
+              <ChangingAudienceText />
+            </div>
 
-                {/* Italic subtitle */}
-                <p className="text-base sm:text-xl italic text-zinc-600 mb-3 font-medium phone-landing-3" style={{ fontFamily: 'Georgia, serif' }}>
-                  and show real 3D to clients.
-                </p>
+            <CtaWithTimer timeLeft={timeLeft} onClick={openPaymentModal} title="Get All 3 Courses Now" />
+          </div>
+        </section>
 
-                {/* PDR line */}
-                <p className="text-sm sm:text-base text-zinc-900 font-bold mb-1 phone-landing-3">
-                  Learn <span className="font-black">PDR</span> — Planning, Designing &amp; Rendering
-                </p>
-                <p className="text-xs sm:text-sm text-zinc-400 mb-6 phone-landing-3">
-                  One bundle. Everything included. Only <strong className="text-zinc-900">{formatPrice(FRONT_END_PRICE)}</strong>
-                </p>
-
-                {/* Quote + Video Card */}
-                <div className="w-full max-w-3xl mx-auto bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-5 sm:px-7 sm:py-7 text-left mb-6 phone-landing-4">
-                  <p className="text-sm sm:text-base italic text-zinc-700 mb-2.5 leading-relaxed">
-                    "In our business of Architecture and Design, <strong className="text-zinc-950 not-italic">Planning, Design and Rendering</strong> matter the most."
-                  </p>
-                  <p className="text-sm sm:text-base text-zinc-600 mb-1.5">
-                    The question isn't <em>if</em> you can. It's...
-                  </p>
-                  <p className="text-lg sm:text-xl font-black text-red-600 mb-4">
-                    How to do it FASTER?
-                  </p>
-
-                  {/* 16:9 Sales Video (SketchUp -> render), streamed from Bunny Stream */}
-                  <HeroReelPlayer
-                    aspect="landscape"
-                    poster="/videos/hero-sales-poster.jpg"
-                    bunnyEmbed="https://iframe.mediadelivery.net/embed/494628/3c7fcde8-d05d-4877-adc3-670947e72db3"
-                    bunnyPrimary
-                  />
-
-                  <p className="text-sm sm:text-base font-bold text-zinc-800 text-center tracking-wide mt-2">
-                    Learn Complete Interior &amp; Exterior Design in one package.
+        {/* ═══ 6. LEARN, WORK & EARN + LIVE CLASSES + RENDERS ═══ */}
+        <section className="bg-slate-50 px-4 py-12 sm:py-16">
+          <div className="mx-auto max-w-xl">
+            <div className="rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-emerald-50 p-5 shadow-sm">
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-emerald-600 px-2.5 py-1 text-[12px] font-bold uppercase tracking-wide text-white">Learn, Work &amp; Earn</span>
+                <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[12px] font-bold uppercase tracking-wide text-amber-900">Community Benefit</span>
+              </div>
+              <div className="flex items-start gap-3.5">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-slate-950 text-2xl">💼</span>
+                <div>
+                  <h3 className="font-display text-[19px] font-bold leading-snug text-slate-950">
+                    $1,000 Worth of Freelance Projects to Every Student in Our Community
+                  </h3>
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-slate-600">
+                    Don&apos;t just watch tutorials — get real freelance projects inside our community so you can <strong className="text-slate-950">Learn, Work &amp; Earn</strong> from day one.
                   </p>
                 </div>
+              </div>
+            </div>
 
-                {/* Bottom persuasion text */}
-                <div className="w-full max-w-2xl mx-auto mb-5 flex items-start gap-3 px-2">
-                  <span className="text-lg mt-0.5 shrink-0">🚀</span>
-                  <p className="text-sm sm:text-base text-zinc-700 leading-relaxed text-left">
-                    That's exactly why we built this. A complete blueprint — from software basics to client-ready renders — designed to make you <span className="font-bold underline underline-offset-2 decoration-orange-400">job or business ready in just 15 days.</span>
-                  </p>
+            <div className="mt-6 flex justify-center">
+              <LiveClassesBanner onClick={openPaymentModal} className="max-w-[500px] drop-shadow-sm" />
+            </div>
+            <div className="mt-4 flex justify-center">
+              <RendersBanner onClick={openPaymentModal} className="max-w-[480px] drop-shadow-sm" />
+            </div>
+          </div>
+        </section>
+
+        {/* ═══ 7. THE 3 COURSES ═══ */}
+        <section className="px-4 py-12 sm:py-16">
+          <SectionHead eyebrow="📚 Complete 3-course pipeline included" title="SketchUp + V-Ray + D5 Render AI in One Access Pass" />
+
+          <div className="mx-auto grid max-w-xl gap-3.5 lg:max-w-5xl lg:grid-cols-3">
+            {FRONT_END_COURSES.map((c) => (
+              <div key={c.id} className="flex gap-3.5 rounded-3xl border border-slate-200 bg-white p-3 shadow-[0_14px_40px_-28px_rgba(15,23,42,0.45)] lg:flex-col">
+                <div className="relative size-[116px] shrink-0 overflow-hidden rounded-2xl bg-slate-100 lg:aspect-square lg:size-auto">
+                  <img src={c.imageUrl} alt={c.title} className="h-full w-full object-cover" loading="lazy" referrerPolicy="no-referrer" />
                 </div>
-
-                {/* Quick Hero CTA */}
-                <div className="max-w-md mx-auto mb-6 px-2">
-                  <button
-                    onClick={openPaymentModal}
-                    className="btn-3d w-full py-3.5 px-6 font-heading font-extrabold text-sm sm:text-base flex items-center justify-center gap-2.5 group cursor-pointer select-none"
-                  >
-                    <span className="tracking-wide uppercase">Get Instant Access — {formatPrice(FRONT_END_PRICE)}</span>
-                    <Download size={17} className="group-hover:translate-y-0.5 transition-transform shrink-0 stroke-[2.5]" />
-                  </button>
-                  <p className="mt-2 text-[11px] text-zinc-500 font-medium">
-                    <span className="line-through text-zinc-400 mr-1">{formatPrice(FRONT_END_ORIGINAL_PRICE)}</span>
-                    <span className="text-emerald-700 font-bold">66% OFF</span> • Lifetime Access • 7-Day Money-Back Guarantee
-                  </p>
-                </div>
-
-                {/* ═══ COMMUNITY REVIEWS SLIDER ═══ */}
-                <SocialCommentsSlider />
-
-                {/* ═══ QUICK SALES GIST ═══ */}
-                <div
-                  className="max-w-md mx-auto mb-6 rounded-2xl border border-amber-200/70 px-4 py-4 sm:px-5 text-left shadow-2xs"
-                  style={{
-                    backgroundColor: '#FDF8EE',
-                    backgroundImage:
-                      'linear-gradient(rgba(180,140,90,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(180,140,90,.12) 1px, transparent 1px)',
-                    backgroundSize: '22px 22px',
-                  }}
-                >
-                  <p className="text-[15px] sm:text-base leading-snug text-zinc-600">
-                    Go from zero to <strong className="text-zinc-950">client-ready 3D renders</strong> in 15 days with SketchUp, V-Ray &amp; D5 Render AI.
-                  </p>
-                  <ul className="mt-3 space-y-2">
-                    {[
-                      'No design degree or experience needed',
-                      'Charge $2,000–$5,000+ for full design projects',
-                      `Lifetime access for a one-time ${formatPrice(FRONT_END_PRICE)}`,
-                    ].map((t) => (
-                      <li key={t} className="flex items-center gap-2.5 text-[15px] sm:text-base font-semibold text-zinc-950">
-                        <span className="flex size-6 shrink-0 items-center justify-center rounded-full border-[1.5px] border-emerald-900 bg-emerald-200/70">
-                          <Check className="size-3.5 stroke-[3] text-emerald-950" />
-                        </span>
-                        {t}
+                <div className="min-w-0 flex-1 py-0.5">
+                  <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-md bg-slate-900 px-2 py-0.5 text-[12px] font-semibold text-white">{c.software}</span>
+                    <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[12px] font-semibold text-emerald-700">{c.students} learners</span>
+                  </div>
+                  <h3 className="font-display text-[17px] font-bold leading-tight text-slate-950">{c.title}</h3>
+                  <p className="mt-1 line-clamp-2 text-[14px] leading-snug text-slate-600">{c.description}</p>
+                  <ul className="mt-2 space-y-1">
+                    {c.learningPoints.slice(0, 3).map((pt) => (
+                      <li key={pt} className="flex items-start gap-1.5 text-[13.5px] leading-snug text-slate-700">
+                        <Check size={15} className="mt-px shrink-0 stroke-[3] text-emerald-600" />
+                        <span>{pt}</span>
                       </li>
                     ))}
                   </ul>
-                </div>
-
-                {/* ═══ MOST IMPORTANT SALE POINTS BEFORE 1ST CTA ═══ */}
-                <div className="max-w-3xl mx-auto mb-6">
-                  <div className="text-center mb-3">
-                    <span className="text-xs sm:text-sm font-heading font-bold text-zinc-950 bg-zinc-100 border border-zinc-200 px-3.5 py-1 rounded-full">
-                      <strong>You'll Get</strong>
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left">
-                    {[
-                      {
-                        num: '01',
-                        icon: '📐',
-                        title: 'All 3 Core Courses: SketchUp, V-Ray & D5 AI'
-                      },
-                      {
-                        num: '02',
-                        icon: '🛋️',
-                        title: '10,000+ Textures & 2,000+ 3D Models'
-                      },
-                      {
-                        num: '03',
-                        icon: '⚡',
-                        title: 'Free / Student Software Download Links'
-                      },
-                      {
-                        num: '04',
-                        icon: '📁',
-                        title: 'Freelance Interior Design Projects ($1,000 Value)'
-                      },
-                      {
-                        num: '05',
-                        icon: '💬',
-                        title: '24/7 Dedicated WhatsApp Team Support'
-                      },
-                      {
-                        num: '06',
-                        icon: '📜',
-                        title: 'Certified Digital Diploma & 7-Day Guarantee'
-                      }
-                    ].map((pt, i) => (
-                      <div key={i} className="bg-zinc-50 border border-zinc-200/90 rounded-xl p-2.5 sm:p-3 flex items-center gap-3 hover:border-zinc-300 transition-colors duration-150">
-                        <div className="flex flex-col items-center shrink-0 w-6">
-                          <span className="text-lg leading-none">{pt.icon}</span>
-                          <span className="text-[9px] font-mono font-bold text-zinc-400 mt-0.5">{pt.num}</span>
-                        </div>
-                        <div className="font-heading font-bold text-zinc-950 text-xs sm:text-sm leading-tight">
-                          {pt.title}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Fluid Changing Text: This course is perfect for ... */}
-                <ChangingAudienceText />
-
-                {/* Primary Hero CTA */}
-                <div className="max-w-xl mx-auto mb-6">
-                  <CtaWithTimer
-                    timeLeft={timeLeft}
-                    onClick={openPaymentModal}
-                    variant="default"
-                    title="GET ALL 3 COURSES NOW"
-                  />
-                </div>
-
-                {/* $1,000 Worth of Freelance Projects Callout (Above Live Doubt Classes) */}
-                <div className="max-w-lg mx-auto mb-6 px-2">
-                  <div className="relative overflow-hidden rounded-2xl border-2 border-amber-300/90 bg-gradient-to-br from-amber-50 via-white to-emerald-50/70 p-4 sm:p-5 text-left shadow-sm">
-                    <div className="flex items-start gap-3.5">
-                      <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-zinc-950 text-xl shadow-xs">
-                        💼
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
-                            Learn, Work &amp; Earn
-                          </span>
-                          <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-100/80 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-900">
-                            COMMUNITY BENEFIT
-                          </span>
-                        </div>
-                        <h3 className="font-heading text-base sm:text-lg font-extrabold text-zinc-950 leading-snug">
-                          $1,000 Worth of Freelance Projects to Every Student in Our Community
-                        </h3>
-                        <p className="mt-1 text-xs sm:text-sm text-zinc-600 leading-relaxed">
-                          Don&apos;t just watch tutorials — get real freelance projects inside our community so you can <strong className="text-zinc-950">Learn, Work &amp; Earn</strong> from day one.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Live Doubt Classes Graphic */}
-                <div className="max-w-xl mx-auto mb-5 px-2 flex justify-center">
-                  <LiveClassesBanner onClick={openPaymentModal} className="max-w-[500px] drop-shadow-sm" />
-                </div>
-
-                {/* 15 Days Renders Banner */}
-                <div className="max-w-xl mx-auto mb-4 px-2 flex justify-center">
-                  <RendersBanner onClick={openPaymentModal} className="max-w-[480px] drop-shadow-sm" />
-                </div>
-
-              </div>
-            </section>
-
-            <Pattern />
-
-            {/* ═══ STUDENT WORK: SKETCHUP → RENDER BEFORE / AFTER ("What our students model. What they get.") ═══ */}
-            <section className="screen-line-before screen-line-after border-x border-grid py-8 sm:py-12 bg-zinc-950 text-white overflow-hidden">
-              <SketchToRenderShowcase />
-
-              <div className="text-center mt-6">
-                <button
-                  onClick={openPaymentModal}
-                  className="btn-3d-light px-7 py-3 font-heading font-bold text-xs sm:text-sm cursor-pointer select-none inline-flex items-center gap-2"
-                >
-                  <span>Make Renders Like These</span>
-                  <Download size={15} className="shrink-0 stroke-[2.5]" />
-                </button>
-              </div>
-            </section>
-
-            <Pattern />
-
-            {/* ═══ WE HELP YOU TO (FROM OLD DESIGN, STYLED IN NEW DESIGN) ═══ */}
-            <section className="screen-line-before screen-line-after border-x border-grid py-8 sm:py-12 bg-zinc-50/50">
-              <div className="px-3 sm:px-4 max-w-3xl mx-auto">
-                <div className="text-center mb-6">
-                  <span className="text-[10px] sm:text-xs font-mono font-medium text-zinc-700 bg-zinc-100 border border-zinc-200 px-3 py-0.5 rounded-full">
-                    🚀 Career &amp; Business Outcomes
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-heading font-bold text-zinc-950 mt-2">
-                    We Help You To
-                  </h2>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-4">
-                  <div className="bg-white border-2 border-amber-300/90 rounded-2xl px-5 py-4 flex items-start gap-3 shadow-2xs">
-                    <span className="text-2xl shrink-0">💼</span>
-                    <div>
-                      <h3 className="text-base font-heading font-bold text-zinc-950">Get a Better Job</h3>
-                      <p className="text-xs sm:text-sm text-zinc-600">Higher-paying design roles</p>
-                    </div>
-                  </div>
-                  <div className="bg-white border-2 border-amber-300/90 rounded-2xl px-5 py-4 flex items-start gap-3 shadow-2xs">
-                    <span className="text-2xl shrink-0">🏢</span>
-                    <div>
-                      <h3 className="text-base font-heading font-bold text-zinc-950">Own Design Firm</h3>
-                      <p className="text-xs sm:text-sm text-zinc-600">Freelance &amp; studio projects</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-orange-50/90 border-2 border-orange-300 rounded-2xl px-5 py-5 shadow-2xs">
-                  <div className="flex items-start gap-3">
-                    <span className="text-2xl shrink-0">🎨</span>
-                    <div className="flex-1">
-                      <h3 className="text-base font-heading font-bold text-zinc-950 mb-1">3 Interior Design Freelance Projects</h3>
-                      <p className="text-xs sm:text-sm text-zinc-600 mb-3">Freelance paid projects to every student to gather real experience</p>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <span className="inline-flex items-center gap-1.5 bg-orange-500 text-white text-xs sm:text-sm font-heading font-bold px-4 py-1.5 rounded-full shadow-xs">Worth $1,000</span>
-                        <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-700">
-                          <ShieldCheck size={14} className="shrink-0" /> Certificate on Completion
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <Pattern />
-
-            {/* ═══ LEARN D5 RENDER AI (FROM OLD DESIGN, STYLED IN NEW DESIGN) ═══ */}
-            <section className="screen-line-before screen-line-after border-x border-grid py-8 sm:py-12 bg-white">
-              <div className="px-3 sm:px-4 max-w-3xl mx-auto">
-                <div className="text-center mb-6">
-                  <span className="text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-widest text-orange-600 bg-orange-50 border border-orange-200/80 px-3 py-0.5 rounded-full">
-                    AI-Powered Rendering
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-heading font-bold text-zinc-950 mt-2">
-                    Learn <span className="text-orange-600">D5 Render AI</span>
-                  </h2>
-                  <p className="text-zinc-600 text-xs sm:text-sm max-w-xl mx-auto mt-1.5">
-                    Create stunning photorealistic renders in real-time — free AI tools that run locally on your system.
+                  <p className="mt-2 text-[13px] font-semibold text-slate-500">
+                    <span className="line-through">{formatPrice(c.originalPrice)}</span>{' '}
+                    <span className="text-emerald-700">· Included in {formatPrice(FRONT_END_PRICE)}</span>
                   </p>
                 </div>
-
-                <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100 shadow-lg">
-                  <video
-                    src="https://rendair-landingpage.s3.us-east-1.amazonaws.com/rendair-ai-chat-03-cc.mp4"
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="w-full h-auto block"
-                  />
-                </div>
               </div>
-            </section>
+            ))}
+          </div>
+        </section>
 
-            <Pattern />
+        {/* ═══ 8. BONUSES + VALUE STACK + SECOND OFFER BOX ═══ */}
+        <section className="bg-slate-50 px-4 py-12 sm:py-16">
+          <SectionHead
+            eyebrow={<><Gift size={14} /> $1,426+ worth bonuses free today</>}
+            title="Unlock 6 Exclusive Super-Bonuses"
+          />
 
-            {/* ═══ REAL STUDENT TESTIMONIALS ═══ */}
-            <section className="screen-line-before screen-line-after border-x border-grid py-8 sm:py-12 bg-zinc-50/50">
-              <div className="px-3 sm:px-4">
-                <div className="max-w-xl mx-auto mb-8 sm:mb-10">
-                  <CtaWithTimer
-                    timeLeft={timeLeft}
-                    onClick={openPaymentModal}
-                    variant="default"
-                    title="GET JOB-READY IN 15 DAYS"
-                  />
-                </div>
-
-                <div className="text-center mb-6">
-                  <span className="text-[10px] sm:text-xs font-mono font-medium text-zinc-700 bg-zinc-100 border border-zinc-200 px-3 py-0.5 rounded-full">
-                    💬 Verified student reviews
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-heading font-bold text-zinc-950 mt-2">
-                    What Designers &amp; Architects Say
-                  </h2>
-                </div>
-
-                {/* Featured Transformation Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-6">
-                  {TRANSFORMATION_STORIES.map((s, idx) => (
-                    <div key={idx} className="bg-white border border-zinc-200 rounded-xl p-4 hover:border-zinc-400 transition-colors duration-150 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between mb-2.5">
-                          <div className="flex items-center gap-2">
-                            <div className="size-8 rounded-full bg-zinc-900 text-white font-mono font-bold flex items-center justify-center text-xs">
-                              {s.name.charAt(0)}
-                            </div>
-                            <div>
-                              <h3 className="font-heading font-bold text-zinc-950 text-sm leading-tight">{s.name}</h3>
-                              <span className="text-[10px] text-zinc-500 font-mono">{s.role}</span>
-                            </div>
-                          </div>
-                          <span className="bg-emerald-50 text-emerald-800 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border border-emerald-200">
-                            {s.emoji} Verified
-                          </span>
-                        </div>
-
-                        <div className="space-y-1.5 text-xs my-2.5">
-                          <p className="text-zinc-500 bg-zinc-50 p-2 rounded-lg"><strong className="text-zinc-700 font-semibold">Before:</strong> {s.before}</p>
-                          <p className="text-zinc-800 bg-zinc-100/70 p-2 rounded-lg"><strong className="text-zinc-950 font-semibold">After:</strong> {s.after}</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between pt-2 border-t border-zinc-100 text-[11px] text-zinc-400 font-mono">
-                        <div className="flex text-amber-400">
-                          {[...Array(5)].map((_, i) => <Star key={i} size={11} className="fill-amber-400" />)}
-                        </div>
-                        <span className="text-emerald-700 font-medium flex items-center gap-1"><CheckCircle size={11} /> Verified Learner</span>
-                      </div>
+          <div className="mx-auto grid max-w-xl gap-3 lg:max-w-5xl lg:grid-cols-3">
+            {FREE_BONUSES.map((b) => (
+              <div key={b.id} className="rounded-3xl border border-slate-200 bg-white p-4">
+                <div className="flex items-start gap-3">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-2xl">{b.icon}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[11.5px] font-bold uppercase tracking-wide text-amber-900">{b.badge}</span>
+                      <span className="text-[13px] font-medium text-slate-400 line-through">{b.worth}</span>
+                      <span className="rounded-md bg-emerald-600 px-2 py-0.5 text-[11.5px] font-bold uppercase tracking-wide text-white">Free</span>
                     </div>
-                  ))}
-                </div>
-
-                {/* Testimonials List */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                  {TESTIMONIALS_LANDING.slice(0, 8).map((t, idx) => (
-                    <div key={idx} className="bg-white border border-zinc-200 rounded-xl p-3 flex flex-col justify-between text-xs">
-                      <div>
-                        <div className="flex text-amber-400 mb-1.5">
-                          {[...Array(5)].map((_, i) => <Star key={i} size={11} className="fill-amber-400" />)}
-                        </div>
-                        <p className="text-zinc-600 leading-relaxed mb-2.5">"{t.content}"</p>
-                      </div>
-                      <div className="pt-2 border-t border-zinc-100">
-                        <span className="font-heading font-semibold text-zinc-950 block truncate">{t.name}</span>
-                        <span className="text-[10px] font-mono text-zinc-500 block truncate">{t.role} • {t.location}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* 50,000+ Students Worldwide Collage & Success Images (from old design) */}
-                <div className="max-w-3xl mx-auto mt-8 space-y-4">
-                  <p className="text-sm sm:text-base font-heading font-bold uppercase tracking-[0.15em] text-zinc-900 text-center">
-                    50,000+ Students Worldwide
-                  </p>
-                  <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-sm">
-                    <img
-                      src="https://lh3.googleusercontent.com/d/1MXpuSNzxwru2XaHmFJ3RnC9CL1YcckRS"
-                      alt="50,000+ Students Worldwide"
-                      className="w-full h-auto rounded-xl object-cover"
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                    />
-                  </div>
-                  <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-sm">
-                    <img
-                      src="https://lh3.googleusercontent.com/d/1fJGHXqn5Fb12r8FjgLzd0ebPQEHM3i1G"
-                      alt="Student Success"
-                      className="w-full h-auto rounded-xl object-cover"
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                    />
+                    <h3 className="font-display text-[17px] font-bold leading-snug text-slate-950">{b.title}</h3>
+                    <p className="mt-1 text-[14px] leading-relaxed text-slate-600">{b.desc}</p>
                   </div>
                 </div>
               </div>
-            </section>
+            ))}
+          </div>
 
-            <Pattern />
+          <div className="mt-8">
+            <ValueStack />
+            <CtaWithTimer timeLeft={timeLeft} onClick={openPaymentModal} title="Claim All 6 Free Bonuses" />
+          </div>
+        </section>
 
-            {/* ═══ MEET YOUR DESIGN MENTORS (FROM OLD DESIGN, STYLED IN NEW DESIGN) ═══ */}
-            <section className="screen-line-before screen-line-after border-x border-grid bg-white overflow-hidden">
-              <TeamSection />
-            </section>
+        {/* ═══ 9. TESTIMONIALS ═══ */}
+        <section className="px-4 py-12 sm:py-16">
+          <SectionHead eyebrow="💬 Verified student reviews" title="What Designers & Architects Say" />
 
-            <Pattern />
-
-            {/* ═══ WHO IS THIS FOR ═══ */}
-            <section className="screen-line-before screen-line-after border-x border-grid py-8 sm:py-12 bg-white">
-              <div className="px-3 sm:px-4">
-                <div className="text-center mb-6">
-                  <span className="text-[10px] sm:text-xs font-mono font-medium text-zinc-700 bg-zinc-100 border border-zinc-200 px-3 py-0.5 rounded-full">
-                    🎯 Who this bundle is for
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-heading font-bold text-zinc-950 mt-2">
-                    Designed for Anyone Who Wants to Design Spaces
-                  </h2>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
-                  {WHO_IS_THIS_FOR.map((item, idx) => (
-                    <div key={idx} className="bg-zinc-50 border border-zinc-200/90 rounded-xl p-3.5 sm:p-4 transition-colors duration-150 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-xl p-1 bg-white rounded-lg border border-zinc-200">{item.icon}</span>
-                          <span className="text-[9px] font-mono font-bold uppercase tracking-wider bg-zinc-200/80 text-zinc-800 px-2 py-0.5 rounded border border-zinc-300/60">
-                            {item.badge}
-                          </span>
-                        </div>
-                        <h3 className="font-heading font-bold text-zinc-950 text-sm sm:text-base mb-1">{item.role}</h3>
-                        <p className="text-zinc-600 text-xs leading-relaxed mb-2.5">{item.desc}</p>
-                      </div>
-                      <div className="pt-2 border-t border-zinc-200/60 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
-                        <CheckCircle2 size={13} className="text-emerald-600 shrink-0" />
-                        <span><span className="highlight-green">✓ 100% Ideal For You</span></span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            <Pattern />
-
-            {/* ═══ ALL 3 CORE MASTERCLASSES SHOWCASE (1:1 SQUARE THUMBNAILS) ═══ */}
-            <section className="screen-line-before screen-line-after border-x border-grid py-8 sm:py-12 bg-white">
-              <div className="px-3 sm:px-4">
-                <div className="text-center mb-6">
-                  <span className="text-[10px] sm:text-xs font-mono font-medium text-zinc-700 bg-zinc-100 border border-zinc-200 px-3 py-0.5 rounded-full">
-                    📚 Complete 3-course pipeline included
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-heading font-bold text-zinc-950 mt-2">
-                    SketchUp + V-Ray + D5 Render AI in One Access Pass
-                  </h2>
-                </div>
-
-                {/* Courses Grid with 1:1 SQUARE THUMBNAILS */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-                  {FRONT_END_COURSES.map((c) => (
-                    <div key={c.id} className="bg-white border border-zinc-200 rounded-2xl overflow-hidden hover:border-zinc-400 transition-colors duration-150 flex flex-col justify-between shadow-xs">
-                      <div>
-                        {/* 1:1 SQUARE THUMBNAIL */}
-                        <div className="relative aspect-square overflow-hidden bg-zinc-100 border-b border-zinc-200">
-                          <img
-                            src={c.imageUrl}
-                            alt={c.title}
-                            className="w-full h-full object-cover"
-                            loading="lazy"
-                            referrerPolicy="no-referrer"
-                          />
-                          <div className="absolute top-2.5 left-2.5 bg-zinc-950/85 backdrop-blur-xs text-white text-[9px] font-mono font-medium px-2 py-0.5 rounded border border-white/10">
-                            {c.software}
-                          </div>
-                          <div className="absolute top-2.5 right-2.5 bg-emerald-600 text-white text-[9px] font-mono font-medium px-2 py-0.5 rounded shadow-xs">
-                            {c.students} Learners
-                          </div>
-                        </div>
-
-                        {/* Course Content */}
-                        <div className="p-3.5 sm:p-4">
-                          <div className="flex items-center justify-between mb-1">
-                            <h3 className="font-heading font-bold text-zinc-950 text-base">{c.title}</h3>
-                            <span className="text-[10px] font-mono font-semibold text-zinc-700 bg-zinc-100 px-1.5 py-0.5 rounded border border-zinc-200">{formatPrice(c.originalPrice)} Val</span>
-                          </div>
-                          <p className="text-xs text-zinc-600 mb-2.5 line-clamp-2 leading-relaxed">{c.description}</p>
-
-                          <div className="space-y-1 border-t border-zinc-100 pt-2">
-                            {c.learningPoints.map((pt, pIdx) => (
-                              <div key={pIdx} className="flex items-start gap-1.5 text-[11px] text-zinc-700">
-                                <CheckCircle size={12} className="text-zinc-900 shrink-0 mt-0.5" />
-                                <span>{pt}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="p-3.5 pt-0">
-                        <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-1.5 text-center text-[10px] font-mono text-zinc-700 flex items-center justify-center gap-1.5">
-                          <CheckCircle2 size={12} className="text-emerald-600" />
-                          <span>Full Lifetime Access Included in {formatPrice(FRONT_END_PRICE)}</span>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-              </div>
-            </section>
-
-            <Pattern />
-
-            {/* ═══ 6 FREE BONUSES ═══ */}
-            <section className="screen-line-before screen-line-after border-x border-grid py-8 sm:py-12 bg-zinc-50/50">
-              <div className="px-3 sm:px-4">
-                <div className="text-center mb-6">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-0.5 bg-zinc-950 text-white rounded-full text-[10px] sm:text-xs font-mono uppercase tracking-wider mb-1.5">
-                    <Gift size={13} /> $1,426+ WORTH BONUSES FREE TODAY
+          <div className="mx-auto grid max-w-xl gap-3.5 lg:max-w-4xl lg:grid-cols-2">
+            {TRANSFORMATION_STORIES.map((s) => (
+              <div key={s.name} className="rounded-3xl border border-slate-200 bg-white p-4 shadow-[0_14px_40px_-28px_rgba(15,23,42,0.45)]">
+                <div className="mb-3 flex items-center gap-3">
+                  <span className="flex size-10 items-center justify-center rounded-full bg-slate-900 font-bold text-white">{s.name.charAt(0)}</span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-[15px] font-bold leading-tight text-slate-950">{s.name}</h3>
+                    <span className="text-[13px] text-slate-500">{s.role}</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-heading font-bold text-zinc-950">
-                    Unlock 6 Exclusive Super-Bonuses
-                  </h2>
+                  <div className="flex text-amber-400">{[0, 1, 2, 3, 4].map((i) => <Star key={i} size={14} className="fill-amber-400" />)}</div>
                 </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-6">
-                  {FREE_BONUSES.map((b) => (
-                    <div key={b.id} className="bg-white border border-zinc-200 rounded-xl p-4 hover:border-zinc-400 transition-colors duration-150 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-2xl">{b.icon}</span>
-                          <div className="text-right">
-                            <span className="text-[9px] font-mono font-bold uppercase tracking-wider bg-zinc-100 text-zinc-800 px-2 py-0.5 rounded border border-zinc-200 block mb-0.5">{b.badge}</span>
-                            <span className="text-[11px] font-mono text-zinc-400 line-through">{b.worth}</span>
-                            <span className="text-xs font-mono font-bold text-emerald-600 ml-1">FREE</span>
-                          </div>
-                        </div>
-
-                        <h3 className="font-heading font-bold text-zinc-950 text-sm sm:text-base mb-1">{b.title}</h3>
-                        <p className="text-xs text-zinc-600 leading-relaxed mb-3">{b.desc}</p>
-                      </div>
-
-                      <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-1.5 text-center text-xs font-mono text-zinc-700 flex items-center justify-center gap-1">
-                        <span className="highlight-green font-bold text-[11px]">✓ Included Free Today</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Mid Page CTA Box */}
-                <div className="max-w-xl mx-auto">
-                  <CtaWithTimer
-                    timeLeft={timeLeft}
-                    onClick={openPaymentModal}
-                    variant="white"
-                    title="START EARNING + 6 FREE BONUSES"
-                  />
-                </div>
-              </div>
-            </section>
-
-            <Pattern />
-
-            {/* ═══ FAQ SECTION ═══ */}
-            <section className="screen-line-before screen-line-after border-x border-grid py-8 sm:py-12 bg-zinc-50/50">
-              <div className="max-w-3xl mx-auto px-3 sm:px-4">
-                <div className="text-center mb-6">
-                  <span className="text-[10px] sm:text-xs font-mono font-medium text-zinc-700 bg-zinc-200/80 px-3 py-0.5 rounded-full">
-                    ❓ Frequently asked questions
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-heading font-bold text-zinc-950 mt-2">
-                    Frequently Asked Questions
-                  </h2>
-                </div>
-
                 <div className="space-y-2">
-                  {FAQ_ITEMS_LANDING.map((faq, i) => (
-                    <div
-                      key={i}
-                      className="bg-white border border-zinc-200 rounded-xl overflow-hidden transition-colors duration-150"
-                    >
-                      <button
-                        onClick={() => setOpenFaqIndex(openFaqIndex === i ? null : i)}
-                        className="w-full flex items-center justify-between p-3.5 sm:p-4 text-left font-heading font-semibold text-zinc-950 text-sm sm:text-base gap-3 cursor-pointer"
-                      >
-                        <span>{faq.question}</span>
-                        <ChevronDown size={16} className={`text-zinc-400 shrink-0 transition-transform duration-200 ${openFaqIndex === i ? 'rotate-180 text-zinc-950' : ''}`} />
-                      </button>
-                      {openFaqIndex === i && (
-                        <div className="px-3.5 sm:px-4 pb-3.5 text-zinc-600 text-xs sm:text-sm leading-relaxed border-t border-zinc-100 pt-2">
-                          {faq.answer}
-                        </div>
-                      )}
-                    </div>
-                  ))}
+                  <p className="rounded-2xl bg-rose-50 p-3 text-[14.5px] leading-relaxed text-slate-600">
+                    <strong className="mb-0.5 block text-[12px] font-bold uppercase tracking-wide text-rose-600">Before</strong>{s.before}
+                  </p>
+                  <p className="rounded-2xl bg-emerald-50 p-3 text-[14.5px] leading-relaxed text-slate-800">
+                    <strong className="mb-0.5 block text-[12px] font-bold uppercase tracking-wide text-emerald-700">After</strong>{s.after}
+                  </p>
                 </div>
               </div>
-            </section>
-          </main>
+            ))}
+          </div>
 
-          <Pattern />
+          {/* Swipeable reviews on phones, grid on desktop */}
+          <div className="-mx-4 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] lg:mx-auto lg:grid lg:max-w-5xl lg:grid-cols-4 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
+            {TESTIMONIALS_LANDING.slice(0, 8).map((t) => (
+              <div key={t.name} className="flex w-[84%] max-w-[340px] shrink-0 snap-center flex-col justify-between rounded-3xl border border-slate-200 bg-white p-4 lg:w-auto">
+                <div>
+                  <div className="mb-2 flex text-amber-400">{[0, 1, 2, 3, 4].map((i) => <Star key={i} size={14} className="fill-amber-400" />)}</div>
+                  <p className="text-[14.5px] leading-relaxed text-slate-700">"{t.content}"</p>
+                </div>
+                <div className="mt-3 border-t border-slate-100 pt-2.5">
+                  <span className="block text-[14px] font-bold text-slate-950">{t.name}</span>
+                  <span className="block text-[12.5px] text-slate-500">{t.role} · {t.location}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-center text-[12.5px] font-medium text-slate-400 lg:hidden">Swipe for more reviews →</p>
 
-          {/* ═══ FOOTER ═══ */}
-          <footer className="screen-line-before border-x border-grid py-8 pb-28 px-4 text-center text-xs bg-white text-zinc-500">
-            <div className="max-w-3xl mx-auto flex flex-col items-center gap-2.5">
-              <Logo />
-              <p className="text-zinc-500 text-[11px] mt-1">
-                © 2026 Avada Design. All rights reserved. Helping 50,000+ designers worldwide succeed.
-              </p>
-              <div className="flex justify-center gap-3 text-[11px] font-mono text-zinc-500 uppercase tracking-wider">
-                <span>7-Day Money-Back Guarantee</span>
-                <span>•</span>
-                <a href="https://wa.me/918545015333" target="_blank" rel="noreferrer" className="hover:text-zinc-900 transition-colors">24/7 WhatsApp Support</a>
+          <InlineCta onClick={openPaymentModal} label="Get Job-Ready in 15 Days" />
+        </section>
+
+        {/* ═══ 10. D5 RENDER AI ═══ */}
+        <section className="bg-slate-50 px-4 py-12 sm:py-16">
+          <SectionHead
+            eyebrow="⚡ AI-Powered Rendering"
+            title={<>Learn <span className="text-emerald-600">D5 Render AI</span></>}
+            sub="Create stunning photorealistic renders in real-time — free AI tools that run locally on your system."
+          />
+          <div className="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-slate-200 bg-slate-200 shadow-lg">
+            <LazyAutoplayVideo src="https://rendair-landingpage.s3.us-east-1.amazonaws.com/rendair-ai-chat-03-cc.mp4" className="block aspect-video h-auto w-full" />
+          </div>
+        </section>
+
+        {/* ═══ 11. WE HELP YOU TO ═══ */}
+        <section className="px-4 py-12 sm:py-16">
+          <SectionHead eyebrow="🚀 Career & Business Outcomes" title="We Help You To" />
+          <div className="mx-auto max-w-xl space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-3xl border border-slate-200 bg-white p-4">
+                <span className="text-3xl">💼</span>
+                <h3 className="mt-2 font-display text-[17px] font-bold text-slate-950">Get a Better Job</h3>
+                <p className="mt-0.5 text-[14px] text-slate-600">Higher-paying design roles</p>
+              </div>
+              <div className="rounded-3xl border border-slate-200 bg-white p-4">
+                <span className="text-3xl">🏢</span>
+                <h3 className="mt-2 font-display text-[17px] font-bold text-slate-950">Own Design Firm</h3>
+                <p className="mt-0.5 text-[14px] text-slate-600">Freelance &amp; studio projects</p>
               </div>
             </div>
-          </footer>
+            <div className="rounded-3xl bg-slate-950 p-5 text-white">
+              <div className="flex items-start gap-3.5">
+                <span className="text-3xl">🎨</span>
+                <div>
+                  <h3 className="font-display text-[18px] font-bold">3 Interior Design Freelance Projects</h3>
+                  <p className="mt-1 text-[14.5px] text-slate-300">Freelance paid projects to every student to gather real experience</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <span className="rounded-full bg-emerald-500 px-3.5 py-1.5 text-[14px] font-bold text-white">Worth $1,000</span>
+                    <span className="flex items-center gap-1.5 text-[14px] font-semibold text-emerald-300">
+                      <ShieldCheck size={16} className="shrink-0" /> Certificate on Completion
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
+        {/* ═══ 12. WHO IS THIS FOR ═══ */}
+        <section className="bg-slate-50 px-4 py-12 sm:py-16">
+          <SectionHead eyebrow="🎯 Who this bundle is for" title="Designed for Anyone Who Wants to Design Spaces" />
+          <div className="mx-auto grid max-w-xl gap-3 lg:max-w-4xl lg:grid-cols-2">
+            {WHO_IS_THIS_FOR.map((item) => (
+              <div key={item.role} className="flex items-start gap-3.5 rounded-3xl border border-slate-200 bg-white p-4">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-2xl">{item.icon}</span>
+                <div className="min-w-0">
+                  <span className="text-[12px] font-bold uppercase tracking-wide text-emerald-700">{item.badge}</span>
+                  <h3 className="font-display text-[17px] font-bold leading-snug text-slate-950">{item.role}</h3>
+                  <p className="mt-1 text-[14.5px] leading-relaxed text-slate-600">{item.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <InlineCta onClick={openPaymentModal} label="Yes, This Is for Me" />
+        </section>
+
+        {/* ═══ 13. MENTORS ═══ */}
+        <section className="overflow-hidden bg-white">
+          <TeamSection />
+        </section>
+
+        {/* ═══ 14. GUARANTEE ═══ */}
+        <section className="bg-emerald-50 px-4 py-12 sm:py-16">
+          <div className="mx-auto max-w-xl text-center">
+            <div className="mx-auto mb-4 flex size-24 items-center justify-center rounded-full border-[5px] border-emerald-600 bg-white shadow-[0_10px_30px_-10px_rgba(5,150,105,0.6)]">
+              <div className="leading-none">
+                <div className="font-display text-4xl font-bold text-emerald-700">7</div>
+                <div className="mt-0.5 text-[12px] font-bold uppercase tracking-wider text-emerald-800">Days</div>
+              </div>
+            </div>
+            <h2 className="h2">7-Day 100% Money-Back Guarantee</h2>
+            <p className="mt-3 text-[16px] leading-relaxed text-slate-700">
+              Get instant access, start the lessons and use the files. If within 7 days you feel it isn&apos;t for you, message our 24/7 WhatsApp team and get a full refund. You risk nothing; the only way to lose is to keep waiting.
+            </p>
+            <InlineCta onClick={openPaymentModal} label="Try It Risk-Free" />
+          </div>
+        </section>
+
+        {/* ═══ 15. FAQ ═══ */}
+        <section className="px-4 py-12 sm:py-16">
+          <SectionHead eyebrow="❓ Frequently asked questions" title="Frequently Asked Questions" />
+          <div className="mx-auto max-w-xl space-y-2.5">
+            {FAQ_ITEMS_LANDING.map((faq, i) => {
+              const open = openFaqIndex === i;
+              return (
+                <div key={faq.question} className={`overflow-hidden rounded-2xl border bg-white transition-colors ${open ? 'border-slate-300 shadow-sm' : 'border-slate-200'}`}>
+                  <button
+                    onClick={() => setOpenFaqIndex(open ? null : i)}
+                    className="flex w-full cursor-pointer items-center justify-between gap-3 p-4 text-left text-[16px] font-semibold text-slate-950"
+                    aria-expanded={open}
+                  >
+                    <span>{faq.question}</span>
+                    <span className={`flex size-7 shrink-0 items-center justify-center rounded-full transition-colors ${open ? 'bg-slate-950 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                      <ChevronDown size={16} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+                    </span>
+                  </button>
+                  {open && <div className="px-4 pb-4 text-[15px] leading-relaxed text-slate-600">{faq.answer}</div>}
+                </div>
+              );
+            })}
+          </div>
+          <p className="mx-auto mt-5 max-w-xl text-center text-[14px] text-slate-500">
+            Still have a question?{' '}
+            <a href="https://wa.me/918545015333" target="_blank" rel="noreferrer" className="font-semibold text-emerald-700 underline underline-offset-2">
+              Ask us on WhatsApp
+            </a>{' '}
+            — we reply 24/7.
+          </p>
+        </section>
+
+        {/* ═══ 16. FINAL OFFER ═══ */}
+        <section className="bg-slate-950 px-4 py-12 text-white sm:py-16">
+          <div className="mx-auto max-w-xl text-center">
+            <h2 className="h2 !text-white">
+              Learn to Design <span className="text-emerald-400">Homes, Offices &amp; Villas</span>
+            </h2>
+            <p className="mb-6 mt-3 text-[15px] leading-relaxed text-slate-400">
+              SketchUp + V-Ray + D5 Render AI, $1,426+ in bonuses and $1,000 of freelance projects. One bundle. Everything included.
+            </p>
+            <CtaWithTimer timeLeft={timeLeft} onClick={openPaymentModal} variant="dark" title="Yes, Give Me All 3 Courses" />
+          </div>
+        </section>
+      </main>
+
+      {/* ═══ FOOTER ═══ */}
+      <footer className="bg-white px-4 pb-32 pt-10 text-center">
+        <div className="mx-auto flex max-w-xl flex-col items-center gap-3">
+          <Logo />
+          <p className="text-[13px] text-slate-500">© 2026 Avada Design. All rights reserved. Helping 50,000+ designers worldwide succeed.</p>
+          <div className="flex flex-col items-center gap-1 text-[13px] font-medium text-slate-500">
+            <span>7-Day Money-Back Guarantee</span>
+            <a href="https://wa.me/918545015333" target="_blank" rel="noreferrer" className="hover:text-slate-900">24/7 WhatsApp Support</a>
+          </div>
         </div>
-      </div>
+      </footer>
 
       {/* ═══ WHATSAPP FLOATING BUTTON ═══ */}
       <a
@@ -910,105 +800,86 @@ const LandingPage: React.FC = () => {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="WhatsApp Support"
-        className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] right-3.5 z-[75] flex items-center gap-1.5 bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-mono font-medium px-3 py-2 rounded-full shadow-lg hover:scale-105 active:scale-95 transition-transform duration-150"
-        style={{ boxShadow: '0 4px 16px rgba(37,211,102,0.35)' }}
+        onClick={() => trackMeta('Contact')}
+        className={`fixed ${showSticky ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))]' : 'bottom-[calc(1rem+env(safe-area-inset-bottom,0px))]'} right-3.5 z-[75] flex size-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-all duration-300 hover:scale-105 active:scale-95 sm:size-auto sm:gap-1.5 sm:px-4 sm:py-2.5`}
+        style={{ boxShadow: '0 6px 18px rgba(37,211,102,0.45)' }}
       >
-        <MessageCircle size={16} className="fill-white" />
-        <span className="hidden sm:inline">WhatsApp Help</span>
+        <MessageCircle size={22} className="fill-white" />
+        <span className="hidden text-[14px] font-semibold sm:inline">WhatsApp Help</span>
       </a>
 
       {/* ═══ STICKY BOTTOM BAR ═══ */}
-      <div className="fixed bottom-0 left-0 right-0 z-[70] bg-white/95 backdrop-blur-md border-t border-zinc-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] translate-y-0">
-        <div className="max-w-4xl mx-auto px-3.5 py-2 flex items-center justify-between gap-3">
-
-          <div className="flex flex-col min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-xl sm:text-2xl font-heading font-extrabold text-zinc-950">{formatPrice(FRONT_END_PRICE)}</span>
-              <span className="inline-flex items-center gap-1 font-mono font-bold text-[11px] sm:text-xs bg-red-50 text-red-600 border border-red-200/80 px-2 py-0.5 rounded-md shadow-2xs">
-                <span>⏱</span>
-                <span>{formatTime(timeLeft.h)}:{formatTime(timeLeft.m)}:{formatTime(timeLeft.s)}</span>
-              </span>
+      <div
+        className={`fixed bottom-0 left-0 right-0 z-[70] border-t border-slate-200 bg-white/95 pb-[calc(0.6rem+env(safe-area-inset-bottom,0px))] shadow-[0_-8px_30px_rgba(15,23,42,0.12)] backdrop-blur-md transition-transform duration-300 ${showSticky ? 'translate-y-0' : 'translate-y-full'}`}
+        aria-hidden={!showSticky}
+      >
+        <div className="mx-auto flex max-w-xl items-center justify-between gap-3 px-3.5 pt-2.5">
+          <div className="min-w-0">
+            <div className="flex items-baseline gap-1.5">
+              <span className="font-display text-[26px] font-bold leading-none text-slate-950">{formatPrice(FRONT_END_PRICE)}</span>
+              <span className="text-[14px] font-medium text-slate-400 line-through">{formatPrice(FRONT_END_ORIGINAL_PRICE)}</span>
             </div>
-            <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-zinc-600 font-medium whitespace-nowrap mt-0.5">
-              <span className="size-1.5 rounded-full bg-red-500 animate-pulse shrink-0" />
-              <span className="font-bold text-red-700">Limited Time Offer</span>
-              <span className="text-zinc-300">•</span>
-              <span className="text-zinc-700">Ends {getSameDayDate()}</span>
+            <div className="mt-1 flex items-center gap-1.5 whitespace-nowrap text-[12.5px] font-semibold text-red-600">
+              <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-red-500" />
+              Ends in <span className="tnum">{formatTime(timeLeft.h)}:{formatTime(timeLeft.m)}:{formatTime(timeLeft.s)}</span>
             </div>
           </div>
-
           <button
             onClick={openPaymentModal}
-            className="btn-3d py-2.5 px-4 sm:px-6 text-xs sm:text-sm font-heading font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0 select-none"
-            style={{ borderBottomWidth: '4px' }}
+            tabIndex={showSticky ? 0 : -1}
+            className="btn-cta !w-auto shrink-0 cursor-pointer select-none gap-1.5 px-5 py-3 text-[15px] font-extrabold"
           >
             <RotatingCtaLabel />
-            <Download size={15} className="shrink-0 stroke-[2.5]" />
+            <ArrowRight size={17} className="shrink-0 stroke-[2.75]" />
           </button>
         </div>
       </div>
 
       {/* ═══ EXIT-INTENT MODAL ═══ */}
       {showExitModal && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-[fadeIn_0.2s_ease]">
-          <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl p-5 sm:p-6 text-center border border-zinc-200 overflow-hidden">
+        <div className="fixed inset-0 z-[110] flex items-end justify-center bg-slate-950/60 p-3 backdrop-blur-xs animate-[fadeIn_0.2s_ease] sm:items-center sm:p-4">
+          <div className="relative w-full max-w-md overflow-hidden rounded-3xl bg-white p-5 text-center shadow-2xl sm:p-6">
             <button
               onClick={() => setShowExitModal(false)}
-              className="absolute top-3 right-3 size-7 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-600 transition-colors cursor-pointer"
+              aria-label="Close"
+              className="absolute right-3 top-3 flex size-8 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200"
             >
-              <X size={15} />
+              <X size={16} />
             </button>
 
-            <span className="bg-zinc-100 text-zinc-800 text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-wider border border-zinc-200">
-              Special offer active
-            </span>
-
-            <h3 className="text-lg sm:text-xl font-heading font-bold text-zinc-950 mt-2 mb-1.5">
+            <span className="eyebrow rounded-full bg-red-50 px-3 py-1.5 text-red-600">Special offer active</span>
+            <h3 className="mt-3 font-display text-[22px] font-bold leading-tight text-slate-950">
               Wait! Don't Miss This {formatPrice(FRONT_END_PRICE)} Offer!
             </h3>
-
-            <p className="text-zinc-600 text-xs leading-relaxed mb-3.5">
-              Over <strong>50,000+ designers</strong> are already building paid 3D design skills with SketchUp, V-Ray &amp; D5 Render AI. If you leave now, the price returns to <strong>{formatPrice(FRONT_END_ORIGINAL_PRICE)}</strong>!
+            <p className="mb-4 mt-2 text-[15px] leading-relaxed text-slate-600">
+              Over <strong className="text-slate-900">50,000+ designers</strong> are already building paid 3D design skills with SketchUp, V-Ray &amp; D5 Render AI. If you leave now, the price returns to <strong className="text-slate-900">{formatPrice(FRONT_END_ORIGINAL_PRICE)}</strong>!
             </p>
 
-            <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 mb-3.5 text-left text-xs text-zinc-700 space-y-1 font-medium">
-              <div className="flex items-center gap-2 text-zinc-900">
-                <CheckCircle size={13} className="text-zinc-900 shrink-0" />
-                <span>Instant Access in 60 Seconds</span>
-              </div>
-              <div className="flex items-center gap-2 text-zinc-900">
-                <CheckCircle size={13} className="text-zinc-900 shrink-0" />
-                <span>24/7 Dedicated WhatsApp Support Team</span>
-              </div>
-              <div className="flex items-center gap-2 text-zinc-900">
-                <CheckCircle size={13} className="text-zinc-900 shrink-0" />
-                <span>7-Day 100% Money-Back Guarantee</span>
-              </div>
-            </div>
+            <ul className="mb-4 space-y-2 rounded-2xl bg-slate-50 p-3.5 text-left text-[15px] font-semibold text-slate-900">
+              {['Instant Access in 60 Seconds', '24/7 Dedicated WhatsApp Support Team', '7-Day 100% Money-Back Guarantee'].map((t) => (
+                <li key={t} className="flex items-center gap-2.5">
+                  <Check size={17} className="shrink-0 stroke-[3] text-emerald-600" />
+                  {t}
+                </li>
+              ))}
+            </ul>
 
-            <div className="flex flex-col gap-2">
-              <button
-                onClick={() => {
-                  setShowExitModal(false);
-                  openPaymentModal();
-                }}
-                className="btn-premium animate-pulse-slow w-full py-3 rounded-full font-heading font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <Zap size={14} className="fill-white" />
-                <span>Lock My {formatPrice(FRONT_END_PRICE)} Access Now</span>
-              </button>
-
-              <button
-                onClick={() => setShowExitModal(false)}
-                className="text-[11px] text-zinc-400 hover:text-zinc-600 py-0.5 transition-colors font-mono cursor-pointer"
-              >
-                No thanks, I will pay {formatPrice(FRONT_END_ORIGINAL_PRICE)} later
-              </button>
-            </div>
+            <button
+              onClick={() => { setShowExitModal(false); openPaymentModal(); }}
+              className="btn-cta cursor-pointer gap-2 px-5 py-4 text-[17px] font-extrabold"
+            >
+              <Zap size={17} className="fill-white" />
+              Lock My {formatPrice(FRONT_END_PRICE)} Access Now
+            </button>
+            <button
+              onClick={() => setShowExitModal(false)}
+              className="mt-3 cursor-pointer py-1 text-[13px] text-slate-400 hover:text-slate-600"
+            >
+              No thanks, I will pay {formatPrice(FRONT_END_ORIGINAL_PRICE)} later
+            </button>
           </div>
         </div>
       )}
-
     </div>
   );
 };

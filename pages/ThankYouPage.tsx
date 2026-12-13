@@ -12,6 +12,7 @@ import {
 import { chargeSavedCardUpsell, getAccessLinks } from "../services/stripe";
 import { sendStageEmail, type EmailProduct } from "../services/email";
 import ModernPaymentForm from "../components/ui/modern-payment-form";
+import { trackMeta } from "../lib/meta";
 
 /* ─── Product catalog ─── */
 interface ProductDef {
@@ -122,7 +123,7 @@ const ThankYouPage: React.FC = () => {
   // Fetch access links on load and when purchases change
   useEffect(() => {
     window.scrollTo(0, 0);
-    if ((window as any).fbq) (window as any).fbq("track", "ViewContent", { content_name: "Avada Thank You" });
+    trackMeta("ViewContent", { content_name: "Avada Thank You" });
   }, []);
 
   useEffect(() => {
@@ -157,7 +158,6 @@ const ThankYouPage: React.FC = () => {
   const completePurchase = (product: string) => {
     const info = PRODUCT_CATALOG[product];
     if (info) sendStageEmail(email, info.emailProduct as EmailProduct);
-    if ((window as any).fbq) (window as any).fbq("track", "Purchase", { value: info?.price ?? 0, currency: "USD" });
     setPurchased((prev) => [...prev, product]);
     setJustPurchased(product);
     setTimeout(() => setJustPurchased(null), 3000);

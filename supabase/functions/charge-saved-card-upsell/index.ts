@@ -18,7 +18,19 @@ serve(async (req: Request) => {
     });
 
     const body = await req.json();
-    const { customerId, amount, paymentMethodId: providedPaymentMethodId, paymentIntentId } = body;
+    const { customerId, amount, paymentMethodId: providedPaymentMethodId, paymentIntentId, fb } = body;
+    // Visitor details for Meta's Conversions API (read by stripe-webhook)
+    const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || '';
+    const fbMeta: Record<string, string> = {
+      fb_ip: ip,
+      fb_ua: (req.headers.get('user-agent') ?? '').slice(0, 450),
+      fb_fbp: String(fb?.fbp ?? '').slice(0, 450),
+      fb_fbc: String(fb?.fbc ?? '').slice(0, 450),
+      fb_vid: String(fb?.external_id ?? '').slice(0, 100),
+      fb_cc: String(fb?.country ?? '').slice(0, 2),
+      fb_url: String(fb?.event_source_url ?? '').slice(0, 450),
+    };
+    for (const k of Object.keys(fbMeta)) if (!fbMeta[k]) delete fbMeta[k];
     
     let numericAmount = 2700; // default $27
     if (amount) {
@@ -84,7 +96,7 @@ serve(async (req: Request) => {
       statement_descriptor: 'AVADADESIGN',
       statement_descriptor_suffix: 'ADDON',
       description: 'Avada Design - Course Add-on',
-      metadata: { product: 'Avada Design Bundle Upsell' },
+      metadata: { product: 'Avada Design Bundle Upsell', ...fbMeta },
       payment_method_options: {
         card: {
           request_three_d_secure: 'any',

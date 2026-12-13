@@ -70,7 +70,7 @@ export const AnimatedPriceSlash: React.FC<AnimatedPriceSlashProps> = ({
               isDark ? 'text-white' : 'text-zinc-950'
             } ${
               isCut
-                ? 'text-3xl sm:text-4xl opacity-100 scale-100 translate-y-0'
+                ? 'text-[40px] leading-none opacity-100 scale-100 translate-y-0'
                 : 'text-2xl sm:text-3xl opacity-0 scale-50 -translate-x-2 w-0 overflow-hidden'
             }`}
             style={{
@@ -91,7 +91,7 @@ export const AnimatedPriceSlash: React.FC<AnimatedPriceSlashProps> = ({
           <span
             className={`transition-all duration-500 ${
               isCut
-                ? 'text-zinc-400 text-xs sm:text-sm font-mono'
+                ? 'text-slate-400 text-lg font-semibold'
                 : 'text-2xl sm:text-3xl font-heading font-bold text-zinc-600'
             }`}
           >
@@ -127,9 +127,9 @@ export const AnimatedPriceSlash: React.FC<AnimatedPriceSlashProps> = ({
       {/* Savings Badge - Animated reveal */}
       <div className="shrink-0">
         <span
-          className={`inline-flex items-center gap-1 font-mono font-bold text-[10px] sm:text-[11px] px-2.5 py-1 rounded-full shadow-2xs transition-all duration-500 ${
+          className={`inline-flex items-center gap-1 font-bold text-[13px] px-3 py-1.5 rounded-full shadow-2xs transition-all duration-500 ${
             isCut
-              ? 'opacity-100 scale-100 bg-emerald-500/15 text-emerald-700 border border-emerald-500/30'
+              ? 'opacity-100 scale-100 bg-emerald-600 text-white border border-emerald-600'
               : 'opacity-70 scale-90 bg-zinc-100 text-zinc-500 border border-zinc-200'
           }`}
           style={{

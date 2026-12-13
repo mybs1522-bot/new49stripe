@@ -5,6 +5,7 @@ import ModernPaymentForm from "../components/ui/modern-payment-form";
 import { useNavigate } from "react-router-dom";
 import { sendStageEmail } from "../services/email";
 import { useCurrency } from "../contexts/CurrencyContext";
+import { trackMeta } from "../lib/meta";
 
 const CheckoutPage: React.FC = () => {
   const navigate = useNavigate();
@@ -21,7 +22,7 @@ const CheckoutPage: React.FC = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    if ((window as any).fbq) (window as any).fbq("track", "ViewContent", { content_name: "Avada Checkout", value: FRONT_END_PRICE, currency: "USD" });
+    trackMeta("ViewContent", { content_name: "Avada Checkout", value: FRONT_END_PRICE, currency: "USD" });
   }, []);
 
   useEffect(() => {
@@ -37,7 +38,6 @@ const CheckoutPage: React.FC = () => {
 
   const handleSuccess = (customerId?: string, paymentMethodId?: string, paymentIntentId?: string) => {
     console.log('[CheckoutPage] Payment succeeded. customerId:', customerId, 'paymentMethodId:', paymentMethodId, 'paymentIntentId:', paymentIntentId);
-    if ((window as any).fbq) (window as any).fbq("track", "Purchase", { value: totalPrice, currency: "USD" });
     sendStageEmail(email, 'render');
     navigate("/onetime", { state: { customerId, paymentMethodId, paymentIntentId, email, purchased: autocadAddon ? ['render', 'autocad'] : ['render'] } });
   };
@@ -99,7 +99,11 @@ const CheckoutPage: React.FC = () => {
 
           {/* AutoCAD Add-on */}
           <div
-            onClick={() => setAutocadAddon(!autocadAddon)}
+            onClick={() => {
+              // ticking the add-on is a real "add to cart"
+              if (!autocadAddon) trackMeta('AddToCart', { content_name: 'AutoCAD add-on', value: AUTOCAD_ADDON_PRICE, currency: 'USD' });
+              setAutocadAddon(!autocadAddon);
+            }}
             className={`rounded-xl border-2 px-4 py-3.5 mb-5 cursor-pointer transition-all ${autocadAddon ? 'border-orange-400 bg-orange-50' : 'border-gray-200 bg-gray-50 hover:border-gray-300'}`}
           >
             <div className="flex items-start gap-3">

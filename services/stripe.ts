@@ -1,4 +1,5 @@
 import { loadStripe } from '@stripe/stripe-js';
+import { metaBrowserData, trackPurchase } from '../lib/meta';
 
 const SUPABASE_URL = 'https://aexrgtpxyzfxjecozstf.supabase.co';
 const SUPABASE_ANON_KEY =
@@ -20,7 +21,7 @@ export const createPaymentIntent = async (email: string, amount: string = '$9'):
         Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
         apikey: SUPABASE_ANON_KEY,
       },
-      body: JSON.stringify({ email, amount }),
+      body: JSON.stringify({ email, amount, fb: metaBrowserData() }),
     });
   } catch (netErr) {
     console.error('[Stripe] Network error calling edge function:', netErr);
@@ -55,7 +56,7 @@ export const chargeSavedCardUpsell = async (customerId: string, amount: string =
         Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
         apikey: SUPABASE_ANON_KEY,
       },
-      body: JSON.stringify({ customerId, amount, paymentMethodId, paymentIntentId }),
+      body: JSON.stringify({ customerId, amount, paymentMethodId, paymentIntentId, fb: metaBrowserData() }),
     });
   } catch (netErr) {
     console.error('[Stripe] Network error calling edge function:', netErr);
@@ -72,6 +73,8 @@ export const chargeSavedCardUpsell = async (customerId: string, amount: string =
   if (!res.ok || !data.success) {
     throw new Error(data.error ?? `Upsell failed.`);
   }
+  // browser half of the Purchase; the Stripe webhook sends the server half with the same PaymentIntent ID
+  trackPurchase(data.paymentIntentId, parseFloat(amount.replace(/[^0-9.]/g, '')) || 0);
   return true;
 };
 

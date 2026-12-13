@@ -43,18 +43,26 @@ async function verifyPayPalWebhook(
   return data.verification_status === 'SUCCESS';
 }
 
-async function sendFbPurchaseEvent(email: string): Promise<void> {
-  if (!email) return;
+// Server half of the Purchase. event_id = PayPal order ID, the same eventID the browser pixel used, so Meta counts it once.
+async function sendFbPurchaseEvent(email: string, resource: any): Promise<void> {
+  const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
   try {
-    await fetch(`${SUPABASE_URL}/functions/v1/fb-purchase-event`, {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/fb-purchase-event`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        Authorization: `Bearer ${SERVICE_KEY}`,
         apikey: SUPABASE_ANON_KEY,
       },
-      body: JSON.stringify({ email, value: 49, currency: 'USD' }),
+      body: JSON.stringify({
+        event_name: 'Purchase',
+        event_id: resource?.supplementary_data?.related_ids?.order_id ?? resource?.id,
+        email,
+        value: Number(resource?.amount?.value ?? 0) || undefined,
+        currency: resource?.amount?.currency_code ?? 'USD',
+      }),
     });
+    if (!res.ok) console.error('[paypal-webhook] fb-purchase-event:', res.status, await res.text());
   } catch (e) {
     console.error('[paypal-webhook] sendFbPurchaseEvent failed:', e);
   }
@@ -106,12 +114,9 @@ serve(async (req: Request) => {
       event.resource?.purchase_units?.[0]?.payee?.email_address ??
       '';
 
-    if (email) {
-      console.log('[paypal-webhook] Sending FB event to:', email);
-      await sendFbPurchaseEvent(email);
-    } else {
-      console.warn('[paypal-webhook] No payer email in event:', JSON.stringify(event.resource?.payer));
-    }
+    if (!email) console.warn('[paypal-webhook] No payer email in event:', JSON.stringify(event.resource?.payer));
+    console.log('[paypal-webhook] Sending FB Purchase for', event.resource?.id);
+    await sendFbPurchaseEvent(email, event.resource);
   }
 
   return new Response(JSON.stringify({ received: true }), {

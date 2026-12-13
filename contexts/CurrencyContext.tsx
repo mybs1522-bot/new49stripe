@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { setMetaCountry } from '../lib/meta';
 import { detectCountry, getCurrencyForCountry, fetchLiveRate, formatLocalPrice, getCountryName, CurrencyInfo } from '../services/currency';
 
 interface CurrencyContextType {
@@ -31,9 +32,11 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    (async () => {
+    // country lookup is a third-party request: run it after the page has painted
+    const run = async () => {
       const code = await detectCountry();
       setCountryCode(code);
+      setMetaCountry(code);
       setCountryName(getCountryName(code));
 
       if (USE_LOCAL_CURRENCY) {
@@ -46,7 +49,10 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }
       }
       setIsLoading(false);
-    })();
+    };
+    const w = window as any;
+    const id = w.requestIdleCallback ? w.requestIdleCallback(run, { timeout: 3000 }) : window.setTimeout(run, 1500);
+    return () => (w.cancelIdleCallback ? w.cancelIdleCallback(id) : window.clearTimeout(id));
   }, []);
 
   const formatPrice = useCallback(

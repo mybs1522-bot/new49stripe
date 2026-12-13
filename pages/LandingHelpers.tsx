@@ -28,17 +28,17 @@ export const TRANSFORMATION_STORIES = [
 ];
 
 export const PAGE_PREVIEWS_ROW1 = [
-  '/renders/RENDER-1.jpg', '/renders/RENDER-2.jpg', '/renders/RENDER-3.jpg',
-  '/renders/RENDER-4.jpg', '/renders/RENDER-5.jpg', '/renders/RENDER-6.jpg',
-  '/renders/RENDER-7.jpg', '/renders/RENDER-8.jpg', '/renders/RENDER-9.jpg',
-  '/renders/RENDER-10.jpg', '/renders/RENDER-11.jpg', '/renders/RENDER-12.jpg',
-  '/renders/RENDER-13.jpg',
+  '/renders/RENDER-1.webp', '/renders/RENDER-2.webp', '/renders/RENDER-3.webp',
+  '/renders/RENDER-4.webp', '/renders/RENDER-5.webp', '/renders/RENDER-6.webp',
+  '/renders/RENDER-7.webp', '/renders/RENDER-8.webp', '/renders/RENDER-9.webp',
+  '/renders/RENDER-10.webp', '/renders/RENDER-11.webp', '/renders/RENDER-12.webp',
+  '/renders/RENDER-13.webp',
 ];
 export const PAGE_PREVIEWS_ROW2 = [
-  '/renders/RENDER-14.jpg', '/renders/RENDER-15.jpg', '/renders/RENDER-16.jpg',
-  '/renders/RENDER-17.jpg', '/renders/RENDER-18.jpg', '/renders/RENDER-19.jpg',
-  '/renders/RENDER-20.jpg', '/renders/RENDER-21.jpg', '/renders/RENDER-22.jpg',
-  '/renders/RENDER-23.jpg', '/renders/RENDER-24.jpg', '/renders/RENDER-25.jpg',
+  '/renders/RENDER-14.webp', '/renders/RENDER-15.webp', '/renders/RENDER-16.webp',
+  '/renders/RENDER-17.webp', '/renders/RENDER-18.webp', '/renders/RENDER-19.webp',
+  '/renders/RENDER-20.webp', '/renders/RENDER-21.webp', '/renders/RENDER-22.webp',
+  '/renders/RENDER-23.webp', '/renders/RENDER-24.webp', '/renders/RENDER-25.webp',
 ];
 
 export const FEAR_STATS = [
@@ -399,19 +399,19 @@ export const SocialCommentsSlider: React.FC = () => {
   };
 
   return (
-    <div className="w-full my-6 overflow-hidden select-none">
+    <div className="w-full overflow-hidden select-none">
       <div className="flex items-center justify-center gap-2 mb-3 px-3 text-center">
         <button
           type="button"
           onClick={() => nudge('right')}
-          className="size-6 rounded-full bg-zinc-100 hover:bg-zinc-200 border border-zinc-200/90 text-zinc-600 flex items-center justify-center transition-transform active:scale-90 shadow-2xs cursor-pointer"
+          className="size-8 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center transition-transform active:scale-90 shadow-2xs cursor-pointer"
           aria-label="Previous review"
           title="Previous"
         >
           <ChevronLeft className="size-3.5" />
         </button>
 
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200/90 text-[11px] font-heading font-semibold text-zinc-800 shadow-2xs">
+        <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-[13px] font-semibold text-slate-800">
           <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
           <span>Students Write</span>
           <span className="text-zinc-300">•</span>
@@ -425,7 +425,7 @@ export const SocialCommentsSlider: React.FC = () => {
         <button
           type="button"
           onClick={() => nudge('left')}
-          className="size-6 rounded-full bg-zinc-100 hover:bg-zinc-200 border border-zinc-200/90 text-zinc-600 flex items-center justify-center transition-transform active:scale-90 shadow-2xs cursor-pointer"
+          className="size-8 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center transition-transform active:scale-90 shadow-2xs cursor-pointer"
           aria-label="Next review"
           title="Next"
         >
@@ -440,7 +440,7 @@ export const SocialCommentsSlider: React.FC = () => {
         onTouchEnd={handleTouchEnd}
         onTouchCancel={handleTouchEnd}
       >
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-8 sm:w-16 bg-gradient-to-r from-white to-transparent z-10" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-8 sm:w-16 bg-gradient-to-r from-slate-50 to-transparent z-10" />
         <div className="pointer-events-none absolute inset-y-0 right-0 w-8 sm:w-16 bg-gradient-to-l from-white to-transparent z-10" />
 
         <div
@@ -453,27 +453,27 @@ export const SocialCommentsSlider: React.FC = () => {
           {[...SOCIAL_COMMENTS, ...SOCIAL_COMMENTS].map((item, idx) => (
             <div
               key={idx}
-              className="w-[270px] sm:w-[290px] shrink-0 bg-white border border-zinc-200/90 rounded-2xl p-3 shadow-2xs hover:shadow-xs hover:border-zinc-300 text-left flex flex-col justify-between"
+              className="w-[290px] sm:w-[320px] shrink-0 bg-white border border-slate-200 rounded-3xl p-4 hover:shadow-xs hover:border-zinc-300 text-left flex flex-col justify-between"
               style={{ contain: 'content' }}
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className={`size-7 rounded-full bg-gradient-to-tr ${item.gradient} text-white flex items-center justify-center font-heading font-bold text-[11px] shrink-0 shadow-2xs`}>
+                    <div className={`size-9 rounded-full bg-gradient-to-tr ${item.gradient} text-white flex items-center justify-center font-bold text-[14px] shrink-0 shadow-2xs`}>
                       {item.name.charAt(0)}
                     </div>
                     <div className="min-w-0 leading-tight">
                       <div className="flex items-center gap-1">
-                        <span className="text-xs font-heading font-bold text-zinc-950 truncate">{item.name}</span>
+                        <span className="text-[14px] font-bold text-slate-950 truncate">{item.name}</span>
                         {item.verified && (
-                          <span className="text-blue-500 text-[10px] leading-none" title="Verified Designer">✓</span>
+                          <span className="text-blue-500 text-[12px] leading-none" title="Verified Designer">✓</span>
                         )}
                       </div>
-                      <span className="text-[10px] font-mono text-zinc-400 block truncate">{item.handle}</span>
+                      <span className="text-[12.5px] text-slate-500 block truncate">{item.handle}</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="text-[10px] font-mono text-zinc-400">{item.time}</span>
+                    <span className="text-[12px] text-slate-500">{item.time}</span>
                     <span className="shrink-0">
                       {item.platform === 'instagram' && <InstagramIcon className="size-3.5 text-[#E1306C]" />}
                       {item.platform === 'facebook' && <FacebookIcon className="size-3.5 text-[#1877F2]" />}
@@ -481,15 +481,15 @@ export const SocialCommentsSlider: React.FC = () => {
                     </span>
                   </div>
                 </div>
-                <p className="text-xs text-zinc-700 leading-snug line-clamp-3">
+                <p className="text-[14.5px] text-slate-700 leading-relaxed line-clamp-4 mt-1">
                   {item.comment}
                 </p>
               </div>
 
-              <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400 mt-2.5 pt-1.5 border-t border-zinc-100">
-                <span className="text-emerald-700 font-medium">✓ Enrolled Student</span>
+              <div className="flex items-center justify-between text-[12.5px] text-slate-500 mt-3 pt-2 border-t border-slate-100">
+                <span className="text-emerald-700 font-semibold">✓ Enrolled Student</span>
                 <span className="flex items-center gap-1 text-zinc-500">
-                  <Heart size={10} className="fill-red-500 text-red-500" />
+                  <Heart size={13} className="fill-red-500 text-red-500" />
                   <span>{item.likes}</span>
                 </span>
               </div>

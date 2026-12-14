@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Star, X, ChevronDown, ArrowRight, Zap, Gift, MessageCircle, Check, ShieldCheck, Lock } from 'lucide-react';
+import { Star, X, ChevronDown, ArrowRight, Zap, Gift, MessageCircle, Check, ShieldCheck, Lock, Users, Layers, Rocket, Headset } from 'lucide-react';
 import { FRONT_END_COURSES, FRONT_END_PRICE, FRONT_END_ORIGINAL_PRICE } from '../constants';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { HeroIntro, OfferBar } from '../components/HeroIntro';
@@ -362,48 +362,10 @@ const LandingPage: React.FC = () => {
             ctaRef={heroCtaRef}
           />
 
-          {/* Proof strip */}
-          <div className="mx-auto mt-7 grid max-w-xl grid-cols-2 gap-2.5 sm:grid-cols-4">
-            {[
-              { k: '50,000+', v: 'Students worldwide' },
-              { k: '3 in 1', v: 'SketchUp, V-Ray & D5 AI' },
-              { k: '15 Days', v: 'To job or business ready' },
-              { k: '24/7', v: 'WhatsApp support' },
-            ].map((x) => (
-              <div key={x.k} className="rounded-2xl border border-slate-200 bg-white px-3 py-3 text-center">
-                <div className="font-display text-xl font-bold text-slate-950">{x.k}</div>
-                <div className="mt-0.5 text-[12.5px] font-medium leading-snug text-slate-500">{x.v}</div>
-              </div>
-            ))}
-          </div>
         </section>
 
-        {/* ═══ 2. SOCIAL PROOF: 50,000+ STUDENTS ═══ */}
+        {/* ═══ 2. THE "WHY" STORY (PDR) ═══ */}
         <section className="px-4 pb-10 pt-2">
-            <div className="mx-auto max-w-3xl space-y-3">
-              <p className="h2 text-center">50,000+ Students Worldwide</p>
-              <img
-                src="/landing/students-collage.webp"
-                width={1200}
-                height={675}
-                alt="50,000+ Students Worldwide"
-                className="h-auto w-full rounded-3xl border border-slate-200"
-                loading="lazy"
-              />
-              <img
-                src="/landing/student-success.webp"
-                width={1200}
-                height={250}
-                alt="Student Success"
-                className="h-auto w-full rounded-3xl border border-slate-200"
-                loading="lazy"
-              />
-            </div>
-
-        </section>
-
-        {/* ═══ 2b. THE "WHY" STORY ═══ */}
-        <section className="cv-auto px-4 pb-10 pt-4">
           <div className="mx-auto max-w-xl rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_18px_50px_-30px_rgba(15,23,42,0.35)] sm:p-7">
             <p className="text-[17px] font-bold text-slate-950">
               Learn <span className="text-emerald-700">PDR</span> — Planning, Designing &amp; Rendering
@@ -424,6 +386,47 @@ const LandingPage: React.FC = () => {
               </p>
             </div>
           </div>
+        </section>
+
+        {/* ═══ 2b. SOCIAL PROOF: 50,000+ STUDENTS ═══ */}
+        <section className="px-4 pb-10 pt-0">
+          {/* Proof strip: one row on phones */}
+          <div className="mx-auto mb-7 grid max-w-xl grid-cols-4 divide-x divide-slate-100 rounded-2xl border border-slate-200 bg-white py-3 shadow-[0_12px_32px_-24px_rgba(15,23,42,0.45)]">
+            {[
+              { Icon: Users, k: '50,000+', v: 'Students worldwide', c: 'bg-emerald-50 text-emerald-600' },
+              { Icon: Layers, k: '3 in 1', v: 'SketchUp, V‑Ray & D5 AI', c: 'bg-sky-50 text-sky-600' },
+              { Icon: Rocket, k: '15 Days', v: 'To job or business ready', c: 'bg-amber-50 text-amber-600' },
+              { Icon: Headset, k: '24/7', v: 'WhatsApp support', c: 'bg-green-50 text-green-600' },
+            ].map(({ Icon, k, v, c }) => (
+              <div key={k} className="flex min-w-0 flex-col items-center px-1 text-center sm:px-2">
+                <span className={`mb-1.5 flex size-8 items-center justify-center rounded-full sm:size-9 ${c}`}>
+                  <Icon className="size-4 sm:size-[18px]" strokeWidth={2.25} aria-hidden="true" />
+                </span>
+                <div className="tnum font-display text-[15px] font-bold leading-tight text-slate-950 sm:text-lg">{k}</div>
+                <div className="mt-0.5 text-[10.5px] font-medium leading-tight text-slate-500 sm:text-xs">{v}</div>
+              </div>
+            ))}
+          </div>
+            <div className="mx-auto max-w-3xl space-y-3">
+              <p className="h2 text-center">50,000+ Students Worldwide</p>
+              <img
+                src="/landing/students-collage.webp"
+                width={1200}
+                height={675}
+                alt="50,000+ Students Worldwide"
+                className="h-auto w-full rounded-3xl border border-slate-200"
+                loading="lazy"
+              />
+              <img
+                src="/landing/student-success.webp"
+                width={1200}
+                height={250}
+                alt="Student Success"
+                className="h-auto w-full rounded-3xl border border-slate-200"
+                loading="lazy"
+              />
+            </div>
+
         </section>
 
         {/* ═══ 3. WHAT STUDENTS WRITE ═══ */}

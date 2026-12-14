@@ -15,9 +15,10 @@ export default defineConfig(({ mode }) => {
         rollupOptions: {
           output: {
             // stable vendor chunks: cached across deploys, downloaded in parallel
-            manualChunks: {
-              react: ['react', 'react-dom', 'react-dom/client', 'react-router-dom'],
-              motion: ['framer-motion'],
+            manualChunks(id: string) {
+              const m = id.replace(/\\/g, '/');
+              if (/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom)\//.test(m)) return 'react';
+              if (/node_modules\/(framer-motion|motion-dom|motion-utils)\//.test(m)) return 'motion';
             },
           },
         },

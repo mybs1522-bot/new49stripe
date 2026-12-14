@@ -20,6 +20,7 @@ const anim = (n: number, staticPreview: boolean) =>
 export const HERO_VIDEO = {
   src: 'https://vz-51ff2d50-cfd.b-cdn.net/3c7fcde8-d05d-4877-adc3-670947e72db3/play_360p.mp4',
   srcHd: 'https://vz-51ff2d50-cfd.b-cdn.net/3c7fcde8-d05d-4877-adc3-670947e72db3/play_720p.mp4',
+  srcLow: 'https://vz-51ff2d50-cfd.b-cdn.net/3c7fcde8-d05d-4877-adc3-670947e72db3/play_240p.mp4',
   poster: '/landing/hero-video-poster.webp',
   bunnyEmbed: 'https://iframe.mediadelivery.net/embed/494628/3c7fcde8-d05d-4877-adc3-670947e72db3',
 };

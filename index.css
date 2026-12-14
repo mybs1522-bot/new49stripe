@@ -354,3 +354,18 @@ body { background: #ffffff; }
 }
 
 @tailwind utilities;
+
+/* Below-the-fold sections: the browser skips laying them out and running their animations until they are
+   about to scroll into view, which removes most of the start-up freeze on phones. */
+.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* Sticky-bar label swap ("Get Access" <-> "Start Today"), every 2.2s, slide up */
+@keyframes cta-flip {
+  0%, 42% { transform: translateY(0); opacity: 1; }
+  50%, 92% { transform: translateY(-110%); opacity: 0; }
+  92.01% { transform: translateY(110%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+.cta-flip { animation: cta-flip 4.4s cubic-bezier(.22,1,.36,1) infinite; }
+.cta-flip-2 { animation-delay: -2.2s; }
+@media (prefers-reduced-motion: reduce) { .cta-flip { animation: none; } .cta-flip-2 { display: none; } }

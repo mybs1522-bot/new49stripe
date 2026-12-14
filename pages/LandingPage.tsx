@@ -1,14 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import { Star, X, ChevronDown, ArrowRight, Zap, Gift, MessageCircle, Check, ShieldCheck, Lock } from 'lucide-react';
 import { FRONT_END_COURSES, FRONT_END_PRICE, FRONT_END_ORIGINAL_PRICE } from '../constants';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { HeroIntro, OfferBar } from '../components/HeroIntro';
 import { trackMeta } from '../lib/meta';
 import { AnimatedPriceSlash } from '../components/AnimatedPriceSlash';
-import { LiveClassesBanner, RendersBanner } from '../components/PromoBanners';
-import { SketchToRenderShowcase } from '../components/SketchToRender';
+// below-the-fold pieces that use the animation library load in their own file, after the first screen
+const LiveClassesBanner = React.lazy(() => import('../components/PromoBanners').then((m) => ({ default: m.LiveClassesBanner })));
+const RendersBanner = React.lazy(() => import('../components/PromoBanners').then((m) => ({ default: m.RendersBanner })));
+const SketchToRenderShowcase = React.lazy(() => import('../components/SketchToRender').then((m) => ({ default: m.SketchToRenderShowcase })));
 import TeamSection from '../components/ui/team';
 import {
   Logo,
@@ -29,32 +30,14 @@ const getSameDayDate = () => {
 
 /* ─── Sticky-bar label that flips between two calls to action ─── */
 const STICKY_LABELS = ['Get Access', 'Start Today'];
-const RotatingCtaLabel = () => {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const t = window.setInterval(() => setI((n) => (n + 1) % STICKY_LABELS.length), 2200);
-    return () => window.clearInterval(t);
-  }, []);
-  return (
-    <span className="relative inline-grid overflow-hidden" aria-live="off">
-      {STICKY_LABELS.map((l) => (
-        <span key={l} className="invisible col-start-1 row-start-1 whitespace-nowrap" aria-hidden="true">{l}</span>
-      ))}
-      <AnimatePresence initial={false} mode="popLayout">
-        <motion.span
-          key={i}
-          className="col-start-1 row-start-1 whitespace-nowrap text-center"
-          initial={{ y: '110%', opacity: 0 }}
-          animate={{ y: '0%', opacity: 1 }}
-          exit={{ y: '-110%', opacity: 0 }}
-          transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {STICKY_LABELS[i]}
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  );
-};
+const RotatingCtaLabel = () => (
+  /* pure CSS (see .cta-flip in index.css): same slide-up swap, without loading an animation library */
+  <span className="relative inline-grid overflow-hidden" aria-live="off">
+    {STICKY_LABELS.map((l, n) => (
+      <span key={l} className={`cta-flip col-start-1 row-start-1 whitespace-nowrap text-center${n ? ' cta-flip-2' : ''}`} aria-hidden={n ? true : undefined}>{l}</span>
+    ))}
+  </span>
+);
 
 /* ─── Shared section heading ─── */
 const SectionHead = ({
@@ -77,14 +60,27 @@ const SectionHead = ({
 
 const two = (v: number) => v.toString().padStart(2, '0');
 
+/* ─── Countdown: each display ticks by itself, so the rest of the page does not re-render every second ─── */
+const calcTimeLeft = () => {
+  const D = (3 * 3600 + 36 * 60 + 20) * 1000, r = D - (Date.now() % D);
+  return { h: Math.floor((r / 3600000) % 24), m: Math.floor((r / 60000) % 60), s: Math.floor((r / 1000) % 60) };
+};
+const useCountdownText = () => {
+  const [t, setT] = useState(calcTimeLeft);
+  useEffect(() => { const id = window.setInterval(() => setT(calcTimeLeft()), 1000); return () => window.clearInterval(id); }, []);
+  return `${two(t.h)}:${two(t.m)}:${two(t.s)}`;
+};
+const CountdownText = () => <>{useCountdownText()}</>;
+const LiveOfferBar = () => <OfferBar timer={useCountdownText()} />;
+
 /* ─── Main offer box: urgency, price, big green button, trust ─── */
 const CtaWithTimer = ({
-  timeLeft,
+  showTimer = true,
   onClick,
   variant = 'default',
   title = 'Get All 3 Courses Now',
 }: {
-  timeLeft?: { h: number; m: number; s: number };
+  showTimer?: boolean;
   onClick: () => void;
   variant?: 'default' | 'dark' | 'white';
   title?: string;
@@ -114,9 +110,9 @@ const CtaWithTimer = ({
               Offer ends <span className="whitespace-nowrap">{getSameDayDate()}</span>
             </span>
           </span>
-          {timeLeft && (
+          {showTimer && (
             <span className="tnum shrink-0 rounded-lg bg-red-600 px-2 py-1 text-[13px] font-bold text-white">
-              {two(timeLeft.h)}:{two(timeLeft.m)}:{two(timeLeft.s)}
+              <CountdownText />
             </span>
           )}
         </div>
@@ -275,11 +271,6 @@ const LandingPage: React.FC = () => {
   const navigate = useNavigate();
   const { formatPrice } = useCurrency();
 
-  const [timeLeft, setTimeLeft] = useState(() => {
-    const D = (3 * 3600 + 36 * 60 + 20) * 1000, r = D - (Date.now() % D);
-    return { h: Math.floor((r / 3600000) % 24), m: Math.floor((r / 60000) % 60), s: Math.floor((r / 1000) % 60) };
-  });
-
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const heroCtaRef = useRef<HTMLAnchorElement>(null);
   const [showSticky, setShowSticky] = useState(false);
@@ -302,15 +293,6 @@ const LandingPage: React.FC = () => {
       value: FRONT_END_PRICE,
       currency: 'USD'
     });
-  }, []);
-
-  // Timer Tick
-  useEffect(() => {
-    const calc = () => {
-      const D = (3 * 3600 + 36 * 60 + 20) * 1000, now = Date.now(), r = D - (now % D);
-      setTimeLeft({ h: Math.floor((r / 3600000) % 24), m: Math.floor((r / 60000) % 60), s: Math.floor((r / 1000) % 60) });
-    };
-    const t = setInterval(calc, 1000); calc(); return () => clearInterval(t);
   }, []);
 
   // Exit-Intent Trigger
@@ -357,7 +339,6 @@ const LandingPage: React.FC = () => {
     };
   }, [showExitModal]);
 
-  const formatTime = (val: number) => val.toString().padStart(2, '0');
 
   const openPaymentModal = () => {
     setShowExitModal(false);
@@ -369,7 +350,7 @@ const LandingPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white font-sans text-slate-900 overflow-x-clip">
-      <OfferBar timer={`${formatTime(timeLeft.h)}:${formatTime(timeLeft.m)}:${formatTime(timeLeft.s)}`} />
+      <LiveOfferBar />
       <main>
 
         {/* ═══ 1. HERO ═══ */}
@@ -422,7 +403,7 @@ const LandingPage: React.FC = () => {
         </section>
 
         {/* ═══ 2b. THE "WHY" STORY ═══ */}
-        <section className="px-4 pb-10 pt-4">
+        <section className="cv-auto px-4 pb-10 pt-4">
           <div className="mx-auto max-w-xl rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_18px_50px_-30px_rgba(15,23,42,0.35)] sm:p-7">
             <p className="text-[17px] font-bold text-slate-950">
               Learn <span className="text-emerald-700">PDR</span> — Planning, Designing &amp; Rendering
@@ -446,20 +427,20 @@ const LandingPage: React.FC = () => {
         </section>
 
         {/* ═══ 3. WHAT STUDENTS WRITE ═══ */}
-        <section className="bg-slate-50 py-10">
+        <section className="cv-auto bg-slate-50 py-10">
           <SocialCommentsSlider />
         </section>
 
         {/* ═══ 4. STUDENT WORK: SKETCHUP → RENDER ═══ */}
-        <section className="bg-slate-950 py-12 text-white sm:py-16">
-          <SketchToRenderShowcase />
+        <section className="cv-auto bg-slate-950 py-12 text-white sm:py-16">
+          <React.Suspense fallback={<div className="min-h-[640px]" />}><SketchToRenderShowcase /></React.Suspense>
           <div className="px-4">
             <InlineCta onClick={openPaymentModal} label="I Want to Make Renders Like These" dark />
           </div>
         </section>
 
         {/* ═══ 5. WHAT YOU GET + FIRST OFFER BOX ═══ */}
-        <section className="px-4 py-12 sm:py-16">
+        <section className="cv-auto px-4 py-12 sm:py-16">
           <SectionHead
             eyebrow="✅ You'll Get"
             title={<>Go from zero to <span className="text-emerald-600">client-ready 3D renders</span> in 15 days</>}
@@ -502,12 +483,12 @@ const LandingPage: React.FC = () => {
               <ChangingAudienceText />
             </div>
 
-            <CtaWithTimer timeLeft={timeLeft} onClick={openPaymentModal} title="Get All 3 Courses Now" />
+            <CtaWithTimer onClick={openPaymentModal} title="Get All 3 Courses Now" />
           </div>
         </section>
 
         {/* ═══ 6. LEARN, WORK & EARN + LIVE CLASSES + RENDERS ═══ */}
-        <section className="bg-slate-50 px-4 py-12 sm:py-16">
+        <section className="cv-auto bg-slate-50 px-4 py-12 sm:py-16">
           <div className="mx-auto max-w-xl">
             <div className="rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-emerald-50 p-5 shadow-sm">
               <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -528,16 +509,16 @@ const LandingPage: React.FC = () => {
             </div>
 
             <div className="mt-6 flex justify-center">
-              <LiveClassesBanner onClick={openPaymentModal} className="max-w-[500px] drop-shadow-sm" />
+              <React.Suspense fallback={null}><LiveClassesBanner onClick={openPaymentModal} className="max-w-[500px] drop-shadow-sm" /></React.Suspense>
             </div>
             <div className="mt-4 flex justify-center">
-              <RendersBanner onClick={openPaymentModal} className="max-w-[480px] drop-shadow-sm" />
+              <React.Suspense fallback={null}><RendersBanner onClick={openPaymentModal} className="max-w-[480px] drop-shadow-sm" /></React.Suspense>
             </div>
           </div>
         </section>
 
         {/* ═══ 7. THE 3 COURSES ═══ */}
-        <section className="px-4 py-12 sm:py-16">
+        <section className="cv-auto px-4 py-12 sm:py-16">
           <SectionHead eyebrow="📚 Complete 3-course pipeline included" title="SketchUp + V-Ray + D5 Render AI in One Access Pass" />
 
           <div className="mx-auto grid max-w-xl gap-3.5 lg:max-w-5xl lg:grid-cols-3">
@@ -572,7 +553,7 @@ const LandingPage: React.FC = () => {
         </section>
 
         {/* ═══ 8. BONUSES + VALUE STACK + SECOND OFFER BOX ═══ */}
-        <section className="bg-slate-50 px-4 py-12 sm:py-16">
+        <section className="cv-auto bg-slate-50 px-4 py-12 sm:py-16">
           <SectionHead
             eyebrow={<><Gift size={14} /> $1,426+ worth bonuses free today</>}
             title="Unlock 6 Exclusive Super-Bonuses"
@@ -599,12 +580,12 @@ const LandingPage: React.FC = () => {
 
           <div className="mt-8">
             <ValueStack />
-            <CtaWithTimer timeLeft={timeLeft} onClick={openPaymentModal} title="Claim All 6 Free Bonuses" />
+            <CtaWithTimer onClick={openPaymentModal} title="Claim All 6 Free Bonuses" />
           </div>
         </section>
 
         {/* ═══ 9. TESTIMONIALS ═══ */}
-        <section className="px-4 py-12 sm:py-16">
+        <section className="cv-auto px-4 py-12 sm:py-16">
           <SectionHead eyebrow="💬 Verified student reviews" title="What Designers & Architects Say" />
 
           <div className="mx-auto grid max-w-xl gap-3.5 lg:max-w-4xl lg:grid-cols-2">
@@ -651,7 +632,7 @@ const LandingPage: React.FC = () => {
         </section>
 
         {/* ═══ 10. D5 RENDER AI ═══ */}
-        <section className="bg-slate-50 px-4 py-12 sm:py-16">
+        <section className="cv-auto bg-slate-50 px-4 py-12 sm:py-16">
           <SectionHead
             eyebrow="⚡ AI-Powered Rendering"
             title={<>Learn <span className="text-emerald-600">D5 Render AI</span></>}
@@ -663,7 +644,7 @@ const LandingPage: React.FC = () => {
         </section>
 
         {/* ═══ 11. WE HELP YOU TO ═══ */}
-        <section className="px-4 py-12 sm:py-16">
+        <section className="cv-auto px-4 py-12 sm:py-16">
           <SectionHead eyebrow="🚀 Career & Business Outcomes" title="We Help You To" />
           <div className="mx-auto max-w-xl space-y-3">
             <div className="grid grid-cols-2 gap-3">
@@ -697,7 +678,7 @@ const LandingPage: React.FC = () => {
         </section>
 
         {/* ═══ 12. WHO IS THIS FOR ═══ */}
-        <section className="bg-slate-50 px-4 py-12 sm:py-16">
+        <section className="cv-auto bg-slate-50 px-4 py-12 sm:py-16">
           <SectionHead eyebrow="🎯 Who this bundle is for" title="Designed for Anyone Who Wants to Design Spaces" />
           <div className="mx-auto grid max-w-xl gap-3 lg:max-w-4xl lg:grid-cols-2">
             {WHO_IS_THIS_FOR.map((item) => (
@@ -715,12 +696,12 @@ const LandingPage: React.FC = () => {
         </section>
 
         {/* ═══ 13. MENTORS ═══ */}
-        <section className="overflow-hidden bg-white">
+        <section className="cv-auto overflow-hidden bg-white">
           <TeamSection />
         </section>
 
         {/* ═══ 14. GUARANTEE ═══ */}
-        <section className="bg-emerald-50 px-4 py-12 sm:py-16">
+        <section className="cv-auto bg-emerald-50 px-4 py-12 sm:py-16">
           <div className="mx-auto max-w-xl text-center">
             <div className="mx-auto mb-4 flex size-24 items-center justify-center rounded-full border-[5px] border-emerald-600 bg-white shadow-[0_10px_30px_-10px_rgba(5,150,105,0.6)]">
               <div className="leading-none">
@@ -737,7 +718,7 @@ const LandingPage: React.FC = () => {
         </section>
 
         {/* ═══ 15. FAQ ═══ */}
-        <section className="px-4 py-12 sm:py-16">
+        <section className="cv-auto px-4 py-12 sm:py-16">
           <SectionHead eyebrow="❓ Frequently asked questions" title="Frequently Asked Questions" />
           <div className="mx-auto max-w-xl space-y-2.5">
             {FAQ_ITEMS_LANDING.map((faq, i) => {
@@ -769,7 +750,7 @@ const LandingPage: React.FC = () => {
         </section>
 
         {/* ═══ 16. FINAL OFFER ═══ */}
-        <section className="bg-slate-950 px-4 py-12 text-white sm:py-16">
+        <section className="cv-auto bg-slate-950 px-4 py-12 text-white sm:py-16">
           <div className="mx-auto max-w-xl text-center">
             <h2 className="h2 !text-white">
               Learn to Design <span className="text-emerald-400">Homes, Offices &amp; Villas</span>
@@ -777,7 +758,7 @@ const LandingPage: React.FC = () => {
             <p className="mb-6 mt-3 text-[15px] leading-relaxed text-slate-400">
               SketchUp + V-Ray + D5 Render AI, $1,426+ in bonuses and $1,000 of freelance projects. One bundle. Everything included.
             </p>
-            <CtaWithTimer timeLeft={timeLeft} onClick={openPaymentModal} variant="dark" title="Yes, Give Me All 3 Courses" />
+            <CtaWithTimer onClick={openPaymentModal} variant="dark" title="Yes, Give Me All 3 Courses" />
           </div>
         </section>
       </main>
@@ -821,7 +802,7 @@ const LandingPage: React.FC = () => {
             </div>
             <div className="mt-1 flex items-center gap-1.5 whitespace-nowrap text-[12.5px] font-semibold text-red-600">
               <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-red-500" />
-              Ends in <span className="tnum">{formatTime(timeLeft.h)}:{formatTime(timeLeft.m)}:{formatTime(timeLeft.s)}</span>
+              Ends in <span className="tnum"><CountdownText /></span>
             </div>
           </div>
           <button

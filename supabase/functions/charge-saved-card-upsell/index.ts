@@ -97,11 +97,6 @@ serve(async (req: Request) => {
       statement_descriptor_suffix: 'ADDON',
       description: 'Avada Design - Course Add-on',
       metadata: { product: 'Avada Design Bundle Upsell', ...fbMeta },
-      payment_method_options: {
-        card: {
-          request_three_d_secure: 'any',
-        },
-      },
     });
 
     // Handle different payment statuses

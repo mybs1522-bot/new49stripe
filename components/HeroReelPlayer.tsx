@@ -8,6 +8,8 @@ type HeroReelPlayerProps = {
   src?: string;
   /** Optional sharper MP4 for wide screens. */
   srcHd?: string;
+  /** Optional lighter MP4 for slow connections / Data Saver. */
+  srcLow?: string;
   poster?: string;
   /** 'portrait' = 9:16 reel, 'landscape' = 16:9 */
   aspect?: 'portrait' | 'landscape';
@@ -26,6 +28,7 @@ type HeroReelPlayerProps = {
 export const HeroReelPlayer: React.FC<HeroReelPlayerProps> = ({
   src = '/videos/hero-reel.mp4',
   srcHd,
+  srcLow,
   poster = '/videos/hero-poster.webp',
   aspect = 'portrait',
   bunnyEmbed = DEFAULT_BUNNY,
@@ -40,9 +43,25 @@ export const HeroReelPlayer: React.FC<HeroReelPlayerProps> = ({
   const [isMuted, setIsMuted] = useState(true);
   const [blocked, setBlocked] = useState(false);
   const [useIframe, setUseIframe] = useState(false);
-  const [chosenSrc] = useState(() =>
-    srcHd && typeof window !== 'undefined' && window.innerWidth >= 768 ? srcHd : src
-  );
+  const [chosenSrc] = useState(() => {
+    if (typeof window === 'undefined') return src;
+    if (srcHd && window.innerWidth >= 768) return srcHd;
+    const c = (navigator as any).connection;
+    if (srcLow && c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || ''))) return srcLow;
+    return src;
+  });
+  // The video file is the heaviest thing on the page. Hold it back until the page itself has loaded
+  // (the poster shows meanwhile), so text, button and tracking get the connection first.
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (staticPreview) return;
+    let done = false;
+    const arm = () => { if (!done) { done = true; setArmed(true); } };
+    if (document.readyState === 'complete') { const t = window.setTimeout(arm, 0); return () => window.clearTimeout(t); }
+    window.addEventListener('load', arm, { once: true });
+    const fallback = window.setTimeout(arm, 2500); // never wait longer than this
+    return () => { window.removeEventListener('load', arm); window.clearTimeout(fallback); };
+  }, [staticPreview]);
 
   const tryPlay = () => {
     const v = videoRef.current;
@@ -68,7 +87,7 @@ export const HeroReelPlayer: React.FC<HeroReelPlayerProps> = ({
   tryPlayRef.current = tryPlay;
 
   useEffect(() => {
-    if (useIframe) return;
+    if (useIframe || !armed) return;
     const v = videoRef.current;
     if (!v) return;
     v.muted = true;
@@ -120,7 +139,7 @@ export const HeroReelPlayer: React.FC<HeroReelPlayerProps> = ({
       window.clearInterval(watchdog);
       window.clearTimeout(stopWatchdog);
     };
-  }, [useIframe]);
+  }, [useIframe, armed]);
 
   const togglePlay = (e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -159,7 +178,7 @@ export const HeroReelPlayer: React.FC<HeroReelPlayerProps> = ({
         {staticPreview ? null : !useIframe ? (
           <video
             ref={videoRef}
-            src={chosenSrc}
+            src={armed ? chosenSrc : undefined}
             poster={poster}
             autoPlay
             loop

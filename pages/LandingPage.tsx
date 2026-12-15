@@ -371,7 +371,7 @@ const LandingPage: React.FC = () => {
               Learn <span className="text-emerald-700">PDR</span> — Planning, Designing &amp; Rendering
             </p>
             <p className="mt-1 text-[15px] text-slate-500">
-              One bundle. Everything included. Only <strong className="text-slate-900">{formatPrice(FRONT_END_PRICE)}</strong>
+              One bundle. Everything included. Only <strong className="text-slate-900">{formatPrice(FRONT_END_PRICE)}</strong> · Lifetime Access With Updates
             </p>
             <blockquote className="mt-4 border-l-4 border-emerald-500 pl-4 text-[16px] italic leading-relaxed text-slate-700">
               "In our business of Architecture and Design, <strong className="not-italic text-slate-950">Planning, Design and Rendering</strong> matter the most."
@@ -385,6 +385,49 @@ const LandingPage: React.FC = () => {
                 <span className="font-bold text-slate-950 underline decoration-emerald-400 decoration-2 underline-offset-4">job or business ready in just 15 days.</span>
               </p>
             </div>
+          </div>
+        </section>
+
+        {/* ═══ 4. STUDENT WORK: SKETCHUP → RENDER ═══ */}
+        <section className="bg-slate-950 py-12 text-white sm:py-16">
+          <React.Suspense fallback={<div className="min-h-[640px]" />}><SketchToRenderShowcase /></React.Suspense>
+          <div className="px-4">
+            <InlineCta onClick={openPaymentModal} label="I Want to Make Renders Like These" dark />
+          </div>
+        </section>
+
+        {/* ═══ 7. THE 3 COURSES ═══ */}
+        <section className="px-4 py-12 sm:py-16">
+          <SectionHead eyebrow="📚 Complete 3-course pipeline included" title="SketchUp + V-Ray + D5 Render AI in One Access Pass" />
+
+          <div className="mx-auto grid max-w-xl gap-3.5 lg:max-w-5xl lg:grid-cols-3">
+            {FRONT_END_COURSES.map((c) => (
+              <div key={c.id} className="flex gap-3.5 rounded-3xl border border-slate-200 bg-white p-3 shadow-[0_14px_40px_-28px_rgba(15,23,42,0.45)] lg:flex-col">
+                <div className="relative size-[116px] shrink-0 overflow-hidden rounded-2xl bg-slate-100 lg:aspect-square lg:size-auto">
+                  <img src={c.imageUrl} alt={c.title} className="h-full w-full object-cover" loading="lazy" referrerPolicy="no-referrer" />
+                </div>
+                <div className="min-w-0 flex-1 py-0.5">
+                  <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-md bg-slate-900 px-2 py-0.5 text-[12px] font-semibold text-white">{c.software}</span>
+                    <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[12px] font-semibold text-emerald-700">{c.students} learners</span>
+                  </div>
+                  <h3 className="font-display text-[17px] font-bold leading-tight text-slate-950">{c.title}</h3>
+                  <p className="mt-1 line-clamp-2 text-[14px] leading-snug text-slate-600">{c.description}</p>
+                  <ul className="mt-2 space-y-1">
+                    {c.learningPoints.slice(0, 3).map((pt) => (
+                      <li key={pt} className="flex items-start gap-1.5 text-[13.5px] leading-snug text-slate-700">
+                        <Check size={15} className="mt-px shrink-0 stroke-[3] text-emerald-600" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-2 text-[13px] font-semibold text-slate-500">
+                    <span className="line-through">{formatPrice(c.originalPrice)}</span>{' '}
+                    <span className="text-emerald-700">· Included in {formatPrice(FRONT_END_PRICE)}</span>
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -432,14 +475,6 @@ const LandingPage: React.FC = () => {
         {/* ═══ 3. WHAT STUDENTS WRITE ═══ */}
         <section className="cv-auto bg-slate-50 py-10">
           <SocialCommentsSlider />
-        </section>
-
-        {/* ═══ 4. STUDENT WORK: SKETCHUP → RENDER ═══ */}
-        <section className="cv-auto bg-slate-950 py-12 text-white sm:py-16">
-          <React.Suspense fallback={<div className="min-h-[640px]" />}><SketchToRenderShowcase /></React.Suspense>
-          <div className="px-4">
-            <InlineCta onClick={openPaymentModal} label="I Want to Make Renders Like These" dark />
-          </div>
         </section>
 
         {/* ═══ 5. WHAT YOU GET + FIRST OFFER BOX ═══ */}
@@ -517,41 +552,6 @@ const LandingPage: React.FC = () => {
             <div className="mt-4 flex justify-center">
               <React.Suspense fallback={null}><RendersBanner onClick={openPaymentModal} className="max-w-[480px] drop-shadow-sm" /></React.Suspense>
             </div>
-          </div>
-        </section>
-
-        {/* ═══ 7. THE 3 COURSES ═══ */}
-        <section className="cv-auto px-4 py-12 sm:py-16">
-          <SectionHead eyebrow="📚 Complete 3-course pipeline included" title="SketchUp + V-Ray + D5 Render AI in One Access Pass" />
-
-          <div className="mx-auto grid max-w-xl gap-3.5 lg:max-w-5xl lg:grid-cols-3">
-            {FRONT_END_COURSES.map((c) => (
-              <div key={c.id} className="flex gap-3.5 rounded-3xl border border-slate-200 bg-white p-3 shadow-[0_14px_40px_-28px_rgba(15,23,42,0.45)] lg:flex-col">
-                <div className="relative size-[116px] shrink-0 overflow-hidden rounded-2xl bg-slate-100 lg:aspect-square lg:size-auto">
-                  <img src={c.imageUrl} alt={c.title} className="h-full w-full object-cover" loading="lazy" referrerPolicy="no-referrer" />
-                </div>
-                <div className="min-w-0 flex-1 py-0.5">
-                  <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-md bg-slate-900 px-2 py-0.5 text-[12px] font-semibold text-white">{c.software}</span>
-                    <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[12px] font-semibold text-emerald-700">{c.students} learners</span>
-                  </div>
-                  <h3 className="font-display text-[17px] font-bold leading-tight text-slate-950">{c.title}</h3>
-                  <p className="mt-1 line-clamp-2 text-[14px] leading-snug text-slate-600">{c.description}</p>
-                  <ul className="mt-2 space-y-1">
-                    {c.learningPoints.slice(0, 3).map((pt) => (
-                      <li key={pt} className="flex items-start gap-1.5 text-[13.5px] leading-snug text-slate-700">
-                        <Check size={15} className="mt-px shrink-0 stroke-[3] text-emerald-600" />
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-2 text-[13px] font-semibold text-slate-500">
-                    <span className="line-through">{formatPrice(c.originalPrice)}</span>{' '}
-                    <span className="text-emerald-700">· Included in {formatPrice(FRONT_END_PRICE)}</span>
-                  </p>
-                </div>
-              </div>
-            ))}
           </div>
         </section>
 

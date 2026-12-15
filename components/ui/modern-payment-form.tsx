@@ -55,7 +55,7 @@ function PayPalButton({ email, onSuccess, amount }: { email: string; onSuccess: 
       onApprove: async (data: any, actions: any) => {
         await actions.order.capture();
         // event ID = PayPal order ID, matching the server Purchase from paypal-webhook
-        trackPurchase(data?.orderID, parseFloat(amountRef.current.replace(/[^\d.]/g, '')) || 27, emailRef.current);
+        trackPurchase(data?.orderID, parseFloat(amountRef.current.replace(/[^\d.]/g, '')) || 20, emailRef.current);
         onSuccessRef.current();
       },
       onError: (e: any) => console.error('[PayPal]', e),
@@ -285,7 +285,7 @@ export default function ModernPaymentForm({
   email,
   onSuccess,
   onBack,
-  amount = "$27",
+  amount = "$20",
   bare = false,
 }: ModernPaymentFormProps) {
   const wrap = (content: React.ReactNode) =>

@@ -7,21 +7,20 @@ import { ArrowRight, ChevronsLeftRight } from 'lucide-react';
  * Images live in /public/before-after as {id}-sketch.webp and {id}-render.webp (same size, same camera).
  */
 
-export const SKETCH_PAIRS = [
-  { id: 'kitchen-3', title: 'Island Kitchen', tool: 'SketchUp + Enscape' },
-  { id: 'living', title: 'Living Room', tool: 'SketchUp + V-Ray' },
-  { id: 'villa', title: 'Modern Villa', tool: 'SketchUp + Lumion' },
-  { id: 'bedroom', title: 'Master Bedroom', tool: 'SketchUp + D5' },
-  { id: 'bathroom', title: 'Luxury Bathroom', tool: 'SketchUp + V-Ray' },
-  { id: 'dining', title: 'Dining Room', tool: 'SketchUp + D5' },
-  { id: 'mandir-foyer', title: 'Mandir Foyer', tool: 'SketchUp + V-Ray' },
-  { id: 'office', title: 'Home Office', tool: 'SketchUp + Enscape' },
-  { id: 'kitchen-1', title: 'Kitchen Corner', tool: 'SketchUp + D5' },
-  { id: 'cafe', title: 'Café Interior', tool: 'SketchUp + Lumion' },
-  { id: 'kids-room', title: 'Kids Room', tool: 'SketchUp + D5' },
-  { id: 'kitchen-2', title: 'Classic Kitchen', tool: 'SketchUp + D5' },
-  { id: 'balcony', title: 'City Balcony', tool: 'SketchUp + Lumion' },
+/* One drag-to-compare pair first, then plain finished renders from /public/showcase. */
+export const SKETCH_PAIRS = [{ id: 'kitchen-3', title: 'Island Kitchen', tool: 'SketchUp + Enscape' }];
+
+const RENDER_NAMES: [string, string][] = [
+  ['living-01', 'Japandi Living'], ['living-02', 'Double-Height Lounge'], ['living-03', 'Modern Indian Living'], ['living-04', 'Scandinavian Living'],
+  ['living-05', 'Mediterranean Villa'], ['living-06', 'Leather & Walnut Lounge'], ['living-07', 'Open-Plan Dining'], ['living-08', 'Skyline Penthouse'],
+  ['bedroom-09', 'Master Bedroom'], ['bedroom-10', 'Hotel-Style Bedroom'], ['bedroom-11', 'Japandi Bedroom'], ['bedroom-12', 'Kids Bedroom'],
+  ['bedroom-13', 'Modern Indian Bedroom'], ['bedroom-14', 'Forest-View Bedroom'], ['bedroom-15', 'Villa Bedroom'], ['bedroom-16', 'Walk-in Wardrobe'],
+  ['washroom-17', 'Marble Bathroom'], ['washroom-18', 'Green Spa Bathroom'], ['washroom-19', 'Concrete Bathroom'], ['washroom-20', 'Compact Washroom'],
+  ['washroom-21', 'Double Vanity Bath'], ['washroom-22', 'Japandi Bathroom'], ['washroom-23', 'Monochrome Washroom'], ['washroom-24', 'Garden Bathroom'],
 ];
+
+const shot = (id: string, thumb = false) => `/showcase/${id}${thumb ? '-thumb' : ''}.webp`;
+
 
 const src = (id: string, kind: 'sketch' | 'render') => `/before-after/${id}-${kind}.webp`;
 
@@ -124,60 +123,48 @@ const CompareSlider: React.FC<{ id: string; title: string; tool: string; onDone:
   );
 };
 
-export const SketchToRenderShowcase: React.FC = () => {
-  const [active, setActive] = useState(0);
-  const pair = SKETCH_PAIRS[active];
-  const strip = useRef<HTMLDivElement>(null);
-  const next = () => setActive((i) => (i + 1) % SKETCH_PAIRS.length);
+/* One row of renders sliding sideways forever (pure CSS, the list is doubled so the loop is seamless). */
+const RenderRow: React.FC<{ ids: string[]; reverse?: boolean }> = ({ ids, reverse }) => (
+  <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+    <div className={`marquee-track flex w-max gap-3 pr-3 ${reverse ? 'marquee-reverse' : ''}`}>
+      {[...ids, ...ids].map((id, i) => (
+        <img
+          key={i}
+          src={shot(id, true)}
+          alt={i < ids.length ? 'Interior render' : ''}
+          aria-hidden={i >= ids.length}
+          loading="lazy"
+          decoding="async"
+          width={480}
+          height={272}
+          className="h-36 w-auto shrink-0 rounded-xl border border-zinc-800 object-cover sm:h-48"
+          draggable={false}
+        />
+      ))}
+    </div>
+  </div>
+);
 
-  // keep the active thumbnail in view inside the strip (scrolls the strip only, never the page)
-  useEffect(() => {
-    const el = strip.current, card = el?.children[active] as HTMLElement | undefined;
-    if (el && card) el.scrollTo({ left: card.offsetLeft - (el.clientWidth - card.clientWidth) / 2, behavior: 'smooth' });
-  }, [active]);
+export const SketchToRenderShowcase: React.FC = () => {
+  const pair = SKETCH_PAIRS[0];
+  const ids = RENDER_NAMES.map(([id]) => id);
+  const half = Math.ceil(ids.length / 2);
 
   return (
     <div className="w-full">
       <div className="mb-4 px-3 text-center sm:px-4">
-        <span className="eyebrow mb-1 rounded-full bg-white/10 px-3 py-1.5 text-emerald-300">
-          Student Work · SketchUp → Render
-        </span>
         <h2 className="h2 !text-white">
-          What our students <span className="text-emerald-400">create</span>
+          You can create these <span className="whitespace-nowrap text-emerald-400">in 15 days</span>
         </h2>
-        <p className="mx-auto mt-2.5 max-w-md text-[15px] leading-relaxed text-slate-400">
-          Every student project starts as a SketchUp model and ends as a photoreal render. Drag to compare.
-        </p>
       </div>
 
       <div className="mx-auto max-w-3xl px-3 sm:px-4">
-        <CompareSlider key={pair.id} {...pair} onDone={next} />
+        <CompareSlider id={pair.id} title={pair.title} tool={pair.tool} onDone={() => {}} />
       </div>
 
-      {/* All pairs, side by side */}
-      <div ref={strip} className="relative mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden">
-        {SKETCH_PAIRS.map((p, i) => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => setActive(i)}
-            className={`group w-[82%] shrink-0 snap-center cursor-pointer rounded-xl border bg-zinc-900 p-1.5 text-left transition-colors sm:w-[360px] ${
-              i === active ? 'border-emerald-400' : 'border-zinc-800 hover:border-zinc-600'
-            }`}
-          >
-            <div className="relative grid grid-cols-2 gap-1.5">
-              <img src={src(p.id, 'sketch')} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-lg object-cover" draggable={false} />
-              <img src={src(p.id, 'render')} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-lg object-cover" draggable={false} />
-              <span className="absolute left-1/2 top-1/2 flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-zinc-900 bg-emerald-400 text-zinc-950 shadow-lg transition-transform group-hover:scale-110">
-                <ArrowRight className="size-3.5 stroke-[3]" />
-              </span>
-            </div>
-            <div className="flex items-center justify-between px-1 pb-0.5 pt-1.5 text-[12.5px]">
-              <span className="font-semibold text-zinc-100">{p.title}</span>
-              <span className="text-zinc-400">{p.tool}</span>
-            </div>
-          </button>
-        ))}
+      <div className="mt-5 space-y-3">
+        <RenderRow ids={ids.slice(0, half)} />
+        <RenderRow ids={ids.slice(half)} reverse />
       </div>
     </div>
   );

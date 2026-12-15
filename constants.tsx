@@ -241,7 +241,7 @@ export const FRONT_END_COURSES = FRONT_END_IDS.map(id => COURSES.find(c => c.id 
 // ─── UPSELL: Everything else ───
 export const UPSELL_COURSES = COURSES.filter(c => !FRONT_END_IDS.includes(c.id));
 
-export const FRONT_END_PRICE = 27;
+export const FRONT_END_PRICE = 20;
 export const FRONT_END_ORIGINAL_PRICE = 79;
 export const UPSELL_PRICE = 27;
 export const UPSELL_ORIGINAL_PRICE = 199;

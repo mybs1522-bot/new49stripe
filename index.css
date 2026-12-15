@@ -369,3 +369,9 @@ body { background: #ffffff; }
 .cta-flip { animation: cta-flip 4.4s cubic-bezier(.22,1,.36,1) infinite; }
 .cta-flip-2 { animation-delay: -2.2s; }
 @media (prefers-reduced-motion: reduce) { .cta-flip { animation: none; } .cta-flip-2 { display: none; } }
+
+/* sideways-scrolling image rows (renders showcase) */
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee-track { animation: marquee 60s linear infinite; }
+.marquee-reverse { animation-direction: reverse; }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation-duration: 240s; } }

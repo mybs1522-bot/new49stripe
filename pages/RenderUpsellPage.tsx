@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { FRONT_END_PRICE, FRONT_END_ORIGINAL_PRICE } from "../constants";
+import { UPSELL_PRICE as FRONT_END_PRICE, FRONT_END_ORIGINAL_PRICE } from "../constants";
 import { Sparkles, Timer, CheckCircle2, Mail, Lock, Check, ArrowRight, Gift, Zap, Star, ShieldCheck, Camera, Video, Eye } from "lucide-react";
 import ModernPaymentForm from "../components/ui/modern-payment-form";
 import { useNavigate, useLocation } from "react-router-dom";

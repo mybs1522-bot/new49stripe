@@ -1,6 +1,7 @@
 import React from 'react';
-import { ArrowRight, Check, Lock, Star } from 'lucide-react';
+import { ArrowRight, Check, Lock } from 'lucide-react';
 import { HeroReelPlayer } from './HeroReelPlayer';
+import { FRONT_END_PRICE, FRONT_END_ORIGINAL_PRICE } from '../constants';
 
 /*
  * Offer bar + above-the-fold hero. Rendered twice:
@@ -33,7 +34,7 @@ export const OfferBar: React.FC<{ timer?: string }> = ({ timer }) => (
         <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-500 opacity-75" />
         <span className="relative inline-flex size-2 rounded-full bg-red-500" />
       </span>
-      <span>66% OFF today</span>
+      <span>75% OFF today</span>
       <span className="text-slate-500">•</span>
       <span className="text-slate-300">Ends in</span>
       <span className="tnum inline-block min-w-[66px] rounded-md bg-red-600 px-1.5 py-0.5 text-center font-bold">
@@ -51,14 +52,6 @@ type HeroIntroProps = {
   ctaRef?: React.Ref<HTMLAnchorElement>;
 };
 
-const AVATARS = [
-  { l: 'E', c: '#059669' },
-  { l: 'D', c: '#0f172a' },
-  { l: 'O', c: '#ea580c' },
-  { l: 'M', c: '#2563eb' },
-  { l: 'S', c: '#7c3aed' },
-];
-
 export const HeroIntro: React.FC<HeroIntroProps> = ({ price, originalPrice, onCta, staticPreview = false, ctaRef }) => (
   <div className="mx-auto max-w-xl text-center">
     {/* Badge: the money promise */}
@@ -69,34 +62,17 @@ export const HeroIntro: React.FC<HeroIntroProps> = ({ price, originalPrice, onCt
     </div>
 
     {/* Main headline (min-height keeps the page from jumping when the font arrives) */}
-    <h1 className={`mb-3 min-h-[118px] font-display font-bold tracking-[-0.03em] text-slate-950 sm:min-h-0${anim(2, staticPreview)}`}>
-      <span className="block text-[2.25rem] leading-[1.04] sm:text-6xl">Learn to Design</span>
+    <h1 className={`mb-3 min-h-[106px] font-display font-bold tracking-[-0.03em] text-slate-950 sm:min-h-0${anim(2, staticPreview)}`}>
+      <span className="block text-[1.4rem] leading-[1.15] tracking-[-0.02em] sm:text-4xl">We will teach you to Design</span>
       <span className="mt-1 block text-[2.25rem] leading-[1.04] text-emerald-600 sm:text-6xl">
         <span className="block sm:inline">Homes, Offices </span>
         <span className="block sm:inline"><span className="text-slate-950">&amp;</span> Villas</span>
       </span>
     </h1>
 
-    <p className={`mb-4 text-[17px] font-medium text-slate-600 sm:text-xl${anim(3, staticPreview)}`}>
-      and show real 3D to clients.
+    <p className={`mb-5 text-[17px] font-medium text-slate-600 sm:text-xl${anim(3, staticPreview)}`}>
+      and get Project Leads worldwide.
     </p>
-
-    {/* Social proof directly under the promise */}
-    <div className={`mb-5 flex items-center justify-center gap-2.5${anim(3, staticPreview)}`}>
-      <div className="flex -space-x-2">
-        {AVATARS.map((a) => (
-          <span key={a.l} className="flex size-7 items-center justify-center rounded-full text-[11px] font-bold text-white ring-2 ring-white" style={{ background: a.c }}>
-            {a.l}
-          </span>
-        ))}
-      </div>
-      <div className="text-left leading-tight">
-        <div className="flex gap-px text-amber-400">
-          {[0, 1, 2, 3, 4].map((i) => <Star key={i} size={14} className="fill-amber-400" />)}
-        </div>
-        <span className="text-[13px] font-semibold text-slate-700">50,000+ Students Worldwide</span>
-      </div>
-    </div>
 
     {/* Sales video */}
     <div className={anim(4, staticPreview).trim()}>
@@ -114,7 +90,7 @@ export const HeroIntro: React.FC<HeroIntroProps> = ({ price, originalPrice, onCt
           <ArrowRight size={19} className="shrink-0 stroke-[2.75] transition-transform group-hover:translate-x-0.5" />
         </span>
         <span className="text-[12px] font-medium text-emerald-50/90">
-          <span className="line-through opacity-80">{originalPrice}</span> · 66% OFF · One-time payment
+          <span className="line-through opacity-80">{originalPrice}</span> · 75% OFF · One-time payment
         </span>
       </a>
       <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] font-medium text-slate-600">
@@ -132,7 +108,7 @@ export const HeroPrerenderShell: React.FC = () => (
     <OfferBar />
     <main>
       <section className="bg-gradient-to-b from-slate-50 to-white px-4 pb-8 pt-6 sm:pt-10">
-        <HeroIntro staticPreview price="$27" originalPrice="$79" />
+        <HeroIntro staticPreview price={'$' + FRONT_END_PRICE} originalPrice={'$' + FRONT_END_ORIGINAL_PRICE} />
       </section>
     </main>
   </div>

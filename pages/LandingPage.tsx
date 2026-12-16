@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Star, X, ChevronDown, ArrowRight, Zap, Gift, MessageCircle, Check, ShieldCheck, Lock, Users, Layers, Rocket, Headset } from 'lucide-react';
 import { FRONT_END_COURSES, FRONT_END_PRICE, FRONT_END_ORIGINAL_PRICE } from '../constants';
 import { useCurrency } from '../contexts/CurrencyContext';
-import { HeroIntro, OfferBar } from '../components/HeroIntro';
+import { HeroIntro, OfferBar, CourseLogos } from '../components/HeroIntro';
 import { trackMeta } from '../lib/meta';
 import { AnimatedPriceSlash } from '../components/AnimatedPriceSlash';
 // below-the-fold pieces that use the animation library load in their own file, after the first screen
@@ -360,9 +360,13 @@ const LandingPage: React.FC = () => {
             originalPrice={formatPrice(FRONT_END_ORIGINAL_PRICE)}
             onCta={ctaClick}
             ctaRef={heroCtaRef}
+            timer={<CountdownText />}
           />
 
         </section>
+
+        {/* ═══ 1-. THE 3 COURSES: LOGOS ═══ */}
+        <CourseLogos />
 
         {/* ═══ 1a. WE HELP YOU TO ═══ */}
         <section className="bg-slate-50 px-4 py-12 sm:py-16">
@@ -418,19 +422,29 @@ const LandingPage: React.FC = () => {
             <p className="text-[17px] font-bold text-slate-950">
               Learn <span className="text-emerald-700">PDR</span> — Planning, Designing &amp; Rendering
             </p>
-            <p className="mt-1 text-[15px] text-slate-500">
-              One bundle. Everything included. Only <strong className="text-slate-900">{formatPrice(FRONT_END_PRICE)}</strong> · Lifetime Access With Updates
-            </p>
-            <blockquote className="mt-4 border-l-4 border-emerald-500 pl-4 text-[16px] italic leading-relaxed text-slate-700">
-              "In our business of Architecture and Design, <strong className="not-italic text-slate-950">Planning, Design and Rendering</strong> matter the most."
-            </blockquote>
-            <p className="mt-4 text-[16px] text-slate-600">The question isn't <em>if</em> you can. It's...</p>
-            <p className="mt-1 font-display text-[26px] font-bold leading-tight text-red-600">How to do it FASTER?</p>
-            <div className="mt-3 flex items-start gap-3 rounded-2xl bg-slate-50 p-3.5">
-              <span className="mt-0.5 shrink-0 text-xl">🚀</span>
-              <p className="text-[15.5px] leading-relaxed text-slate-700">
-                That's exactly why we built this. A complete blueprint — from software basics to client-ready renders — designed to make you{' '}
-                <span className="font-bold text-slate-950 underline decoration-emerald-400 decoration-2 underline-offset-4">job or business ready in just 15 days.</span>
+            <ul className="mt-4 space-y-2.5">
+              {[
+                <>One bundle. Everything included. Only <strong className="text-slate-950">{formatPrice(FRONT_END_PRICE)}</strong></>,
+                <>Lifetime Access With Updates</>,
+                <>In Architecture and Design, <strong className="text-slate-950">Planning, Design and Rendering</strong> matter the most</>,
+                <>The question isn't <em>if</em> you can. It's <strong className="text-red-600">how to do it FASTER?</strong></>,
+                <>A complete blueprint, from software basics to client-ready renders</>,
+                <>Designed to make you <span className="font-bold text-slate-950 underline decoration-emerald-400 decoration-2 underline-offset-4">job or business ready in just 15 days</span></>,
+              ].map((t, i) => (
+                <li key={i} className="flex items-start gap-2.5 text-[15.5px] leading-snug text-slate-700">
+                  <Check size={18} className="mt-0.5 shrink-0 stroke-[3] text-emerald-600" />
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+
+            {/* highlighted: the asset library */}
+            <div className="relative mt-5 flex items-center gap-3.5 rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 p-4 pt-5">
+              <span className="absolute -top-2.5 left-4 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10.5px] font-black uppercase tracking-wider text-slate-950">Included free</span>
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-slate-950 text-2xl">🎁</span>
+              <p className="text-[16px] leading-snug text-slate-800">
+                <span className="block font-display text-[26px] font-extrabold leading-none text-slate-950">10,000+</span>
+                Models, Materials &amp; Textures
               </p>
             </div>
           </div>

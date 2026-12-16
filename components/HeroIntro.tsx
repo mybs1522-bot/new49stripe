@@ -50,9 +50,26 @@ type HeroIntroProps = {
   onCta?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   staticPreview?: boolean;
   ctaRef?: React.Ref<HTMLAnchorElement>;
+  /** Countdown shown next to the price; pass a self-ticking node so the hero itself does not re-render every second. */
+  timer?: React.ReactNode;
 };
 
-export const HeroIntro: React.FC<HeroIntroProps> = ({ price, originalPrice, onCta, staticPreview = false, ctaRef }) => (
+/* The 3 software the bundle teaches; sits on a dark strip right under the hero (the logos are white). */
+export const CourseLogos: React.FC = () => (
+  <section className="bg-slate-950 px-4 py-6 text-white">
+    <p className="text-center text-[12px] font-bold uppercase tracking-[0.18em] text-slate-400">3 courses included</p>
+    <div className="mx-auto mt-4 flex max-w-xl items-center justify-center gap-6 sm:gap-12">
+      <span className="flex items-center gap-2">
+        <img src="/logos/sketchup.svg" alt="" className="size-8 sm:size-9" width={36} height={36} />
+        <span className="text-[19px] font-bold tracking-tight sm:text-[22px]">SketchUp</span>
+      </span>
+      <img src="/logos/vray.svg" alt="V-Ray" className="h-9 w-auto sm:h-11" width={95} height={36} />
+      <img src="/logos/d5.png" alt="D5 Render" className="h-9 w-auto sm:h-11" width={90} height={36} />
+    </div>
+  </section>
+);
+
+export const HeroIntro: React.FC<HeroIntroProps> = ({ price, originalPrice, onCta, staticPreview = false, ctaRef, timer }) => (
   <div className="mx-auto max-w-xl text-center">
     {/* Badge: the money promise */}
     <div className={`mb-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5${anim(1, staticPreview)}`}>
@@ -84,13 +101,32 @@ export const HeroIntro: React.FC<HeroIntroProps> = ({ price, originalPrice, onCt
 
     {/* Above-the-fold buy button (a real link, so it works even before JavaScript loads) */}
     <div className={`mx-auto max-w-md${anim(4, staticPreview)}`}>
+      {/* Price cut + timer */}
+      <div className="mb-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+        <span className="flex items-baseline gap-2">
+          <span className="relative text-[20px] font-bold text-slate-400">
+            {originalPrice}
+            <span className="absolute left-[-6%] top-1/2 h-[2.5px] w-[112%] -rotate-12 rounded-full bg-red-500" aria-hidden />
+          </span>
+          <span className="font-display text-[32px] font-extrabold leading-none text-slate-950">{price}</span>
+          <span className="rounded-md bg-red-50 px-1.5 py-0.5 text-[12px] font-bold text-red-600">75% OFF</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-[13px] font-bold text-white">
+          <span className="relative flex size-2 shrink-0">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-75" />
+            <span className="relative inline-flex size-2 rounded-full bg-white" />
+          </span>
+          Ends in <span className="tnum inline-block min-w-[62px] text-left">{timer ?? '--:--:--'}</span>
+        </span>
+      </div>
+
       <a ref={ctaRef} href="/checkout" onClick={onCta} className="btn-cta group flex-col gap-0.5 px-5 py-3.5">
         <span className="flex items-center gap-2 text-[17px] font-extrabold tracking-tight">
-          Get Instant Access — {price}
+          Get 3 Courses + Freelance Projects
           <ArrowRight size={19} className="shrink-0 stroke-[2.75] transition-transform group-hover:translate-x-0.5" />
         </span>
         <span className="text-[12px] font-medium text-emerald-50/90">
-          <span className="line-through opacity-80">{originalPrice}</span> · 75% OFF · One-time payment
+          <span className="line-through opacity-80">{originalPrice}</span> {price} · One-time payment
         </span>
       </a>
       <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] font-medium text-slate-600">

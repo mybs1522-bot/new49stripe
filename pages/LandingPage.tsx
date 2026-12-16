@@ -364,6 +364,54 @@ const LandingPage: React.FC = () => {
 
         </section>
 
+        {/* ═══ 1a. WE HELP YOU TO ═══ */}
+        <section className="bg-slate-50 px-4 py-12 sm:py-16">
+          <h2 className="text-balance text-center font-display text-[30px] font-bold leading-tight text-slate-950 sm:text-[38px]">We Help You To</h2>
+          <div className="mx-auto mt-7 max-w-3xl space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              {[
+                { e: '💼', t: 'Get a Better Job', d: 'Higher-paying design roles' },
+                { e: '🏢', t: 'Own Design Firm', d: 'Freelance & studio projects' },
+              ].map(({ e, t, d }) => (
+                <div key={t} className="flex items-start gap-4 rounded-2xl border-2 border-[#fde047] bg-white p-5">
+                  <span className="text-[26px] leading-none" aria-hidden>{e}</span>
+                  <div>
+                    <h3 className="text-[17px] font-bold text-slate-950">{t}</h3>
+                    <p className="mt-0.5 text-[14.5px] text-slate-500">{d}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-start gap-4 rounded-2xl border-2 border-[#fdba74] bg-[#fff6ec] p-5">
+              <span className="text-[26px] leading-none" aria-hidden>🎨</span>
+              <div>
+                <h3 className="text-[17px] font-bold text-slate-950">3 Interior Design Freelance Projects</h3>
+                <p className="mt-1 text-[14.5px] text-slate-500">Freelance paid projects to every student to gather real experience</p>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <span className="rounded-full bg-[#f97316] px-4 py-1.5 text-[15px] font-bold text-white">Worth $200</span>
+                  <span className="flex items-center gap-1.5 text-[13.5px] font-semibold text-emerald-700">
+                    <ShieldCheck size={16} className="shrink-0" /> Certificate on Completion
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* the main reason people join: highlighted */}
+            <div className="relative rounded-2xl border-2 border-slate-950 bg-slate-950 px-5 pb-6 pt-7 text-center text-white shadow-[4px_4px_0_#f97316]">
+              <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-slate-950 bg-amber-300 px-3 py-0.5 text-[11px] font-black uppercase tracking-wider text-slate-950">
+                ⭐ #1 reason people join us
+              </span>
+              <p className="text-balance font-display text-[24px] font-bold leading-[1.15] sm:text-[30px]">
+                What you pay us, <span className="text-amber-300">we give you back in 30 days</span> in freelance projects
+              </p>
+              <p className="text-pretty mx-auto mt-3 max-w-lg text-[15.5px] leading-relaxed text-slate-300">
+                These projects build your <strong className="font-bold text-white">connections</strong> and <strong className="font-bold text-white">references</strong> in the industry. Most people join us for this reason.
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* ═══ 2. THE "WHY" STORY (PDR) ═══ */}
         <section className="px-4 pb-10 pt-2">
           <div className="mx-auto max-w-xl rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_18px_50px_-30px_rgba(15,23,42,0.35)] sm:p-7">
@@ -643,40 +691,6 @@ const LandingPage: React.FC = () => {
           />
           <div className="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-slate-200 bg-slate-200 shadow-lg">
             <LazyAutoplayVideo src="https://rendair-landingpage.s3.us-east-1.amazonaws.com/rendair-ai-chat-03-cc.mp4" className="block aspect-video h-auto w-full" />
-          </div>
-        </section>
-
-        {/* ═══ 11. WE HELP YOU TO ═══ */}
-        <section className="cv-auto px-4 py-12 sm:py-16">
-          <SectionHead eyebrow="🚀 Career & Business Outcomes" title="We Help You To" />
-          <div className="mx-auto max-w-xl space-y-3">
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-3xl border border-slate-200 bg-white p-4">
-                <span className="text-3xl">💼</span>
-                <h3 className="mt-2 font-display text-[17px] font-bold text-slate-950">Get a Better Job</h3>
-                <p className="mt-0.5 text-[14px] text-slate-600">Higher-paying design roles</p>
-              </div>
-              <div className="rounded-3xl border border-slate-200 bg-white p-4">
-                <span className="text-3xl">🏢</span>
-                <h3 className="mt-2 font-display text-[17px] font-bold text-slate-950">Own Design Firm</h3>
-                <p className="mt-0.5 text-[14px] text-slate-600">Freelance &amp; studio projects</p>
-              </div>
-            </div>
-            <div className="rounded-3xl bg-slate-950 p-5 text-white">
-              <div className="flex items-start gap-3.5">
-                <span className="text-3xl">🎨</span>
-                <div>
-                  <h3 className="font-display text-[18px] font-bold">3 Interior Design Freelance Projects</h3>
-                  <p className="mt-1 text-[14.5px] text-slate-300">Freelance paid projects to every student to gather real experience</p>
-                  <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <span className="rounded-full bg-emerald-500 px-3.5 py-1.5 text-[14px] font-bold text-white">Worth $1,000</span>
-                    <span className="flex items-center gap-1.5 text-[14px] font-semibold text-emerald-300">
-                      <ShieldCheck size={16} className="shrink-0" /> Certificate on Completion
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </section>
 

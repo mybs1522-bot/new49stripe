@@ -687,14 +687,14 @@ const SketchupLandingPage: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {[
                 {
-                  image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=560&fit=crop&crop=face',
+                  image: '/team/james.webp',
                   name: 'James Carter',
                   role: 'Lead Architecture Instructor',
                   bio: 'With 12+ years in architectural visualization and SketchUp expertise, James designed the entire course curriculum — from the 2D floor plan fundamentals to advanced kitchen & cabinetry modules.',
                   skills: ['Floor Plan Mastery', 'Walls, Doors & Windows', 'Styles & Scenes Export'],
                 },
                 {
-                  image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=560&fit=crop&crop=face',
+                  image: '/team/sofia.webp',
                   name: 'Sofia Reyes',
                   role: 'Interior Design Expert',
                   bio: 'Sofia has worked on real high-end residential projects across Europe and the Middle East. She teaches the furnishing, textures, bathroom and kitchen modules with practitioner-level depth.',

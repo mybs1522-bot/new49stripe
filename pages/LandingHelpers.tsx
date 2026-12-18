@@ -81,7 +81,7 @@ export const CallToActionWidget = ({ timeLeft, onClick, headline, subtext }: { t
           <div className="flip-clock-group"><div className="flex gap-1"><FlipDigit value={s[0]} /><FlipDigit value={s[1]} /></div><span className="flip-clock-label">SEC</span></div>
         </div>
         <div className="mb-6">
-          <p className="text-red-400 font-semibold text-sm mt-2">SketchUp + V-Ray + D5 Render AI — All 3 Courses</p>
+          <p className="text-red-400 font-semibold text-sm mt-2">SketchUp + V-Ray + D5 Render + AI — All 4 Courses</p>
         </div>
         <div className="w-full max-w-md mx-auto">
           <button onClick={onClick} className="cta-primary w-full text-white px-8 py-4 md:py-5 rounded-2xl transition-all duration-300 flex items-center justify-center gap-3 group hover:scale-[1.03] active:scale-[0.98] premium-stroke" style={{ background: 'linear-gradient(135deg, #f7a440 0%, #f7931e 100%)', boxShadow: '0 6px 20px -4px rgba(247,164,68,0.5), 0 12px 40px -8px rgba(247,147,30,0.25)', border: '1px solid rgba(255,255,255,0.15)' }}>
@@ -148,12 +148,13 @@ export const TESTIMONIALS_LANDING = [
 ];
 
 export const FAQ_ITEMS_LANDING = [
-  { question: "What exactly do I get?", answer: "You get 3 complete courses: SketchUp Pro (3D modeling), V-Ray Photorealism (magazine-quality renders), and D5 Render AI (real-time AI rendering). Plus 10,000+ textures, 2,000+ 3D models, all software download links, a certified diploma, and 24/7 team support. Lifetime access, one-time payment. AutoCAD is available as an optional add-on at checkout." },
+  { question: "What exactly do I get?", answer: "You get 4 complete courses: SketchUp Pro (3D modeling), V-Ray Photorealism (magazine-quality renders), D5 Render AI (real-time AI rendering), and AI for Designers (how to use AI correctly to speed up every step of a design project). Plus 10,000+ textures, 2,000+ 3D models, all software download links, a certified diploma, and 24/7 team support. Lifetime access, one-time payment. AutoCAD is available as an optional add-on at checkout." },
+  { question: "How is AI used in the course?", answer: "AI is built into every step of the workflow: mood boards and design options at the concept stage, sketch-to-model starts in SketchUp, AI lighting, denoising and upscaling in V-Ray and D5, and live mood and material swaps when you present to clients. We also show where AI goes wrong, so you use it to save time without losing real dimensions, materials or the client's brief." },
   { question: "I'm a complete beginner — is this for me?", answer: "Absolutely! SketchUp builds up to full 3D interiors, and V-Ray and D5 Render follow the same beginner-friendly approach. Our 24/7 support team is always a WhatsApp message away whenever you feel stuck." },
   { question: "Why is it so cheap? What's the catch?", answer: "No catch. We believe high-quality design education shouldn't cost $300+. We've served 50,000+ students at this price point and it works — low price, high volume, massive impact. You get the same content other platforms charge hundreds for." },
   { question: "Do I need to buy expensive software?", answer: "Not at all. We provide links to official free or student versions of SketchUp, V-Ray, and D5 Render. You won't spend a single extra dollar on software licenses." },
   { question: "Will this actually help me get clients or a job?", answer: "Yes. The #1 reason designers struggle to land clients is they can't produce professional photorealistic renders. This bundle teaches you the full pipeline — SketchUp to model, V-Ray for beauty shots, D5 AI for real-time presentations. Designers with these skills charge $2,000–$5,000 per project." },
-  { question: "How long does it take to finish all 3 courses?", answer: "Most students complete the full pipeline in 2–3 weeks at 1–2 hours per day. SketchUp takes about 5 days, V-Ray about 4, and D5 Render about 3. By day 15, you'll have portfolio-ready renders." },
+  { question: "How long does it take to finish all 4 courses?", answer: "Most students complete the full pipeline in 2–3 weeks at 1–2 hours per day. SketchUp takes about 5 days, V-Ray about 4, and D5 Render about 3. By day 15, you'll have portfolio-ready renders." },
   { question: "What if it's not for me?", answer: "We offer a 100% money-back guarantee within 7 days. If you feel it's not a good fit, just message us and we'll refund you immediately — no questions asked. Zero risk." },
 ];
 

@@ -231,7 +231,7 @@ const OnetimePage: React.FC = () => {
               }}
               className="block w-full py-3 text-center text-gray-500 hover:text-gray-700 text-sm font-medium transition-colors underline underline-offset-4 decoration-gray-300 disabled:opacity-50"
             >
-              No thanks, I'll stick with my 3 courses →
+              No thanks, I'll stick with my 4 courses →
             </button>
 
             {/* Refunds Badge */}

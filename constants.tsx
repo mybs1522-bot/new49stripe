@@ -25,7 +25,8 @@ const RAW_COURSES: Course[] = [
     learningPoints: [
       'Master realistic sunlight, night lighting & shadows',
       'Create materials that look like real wood, glass & stone',
-      'Produce beauty shots that sell $5,000 projects'
+      'Produce beauty shots that sell $5,000 projects',
+      'AI denoising & upscaling for clean 4K images in a fraction of the time'
     ],
     workflowImpact: 'Sell your design before it exists.'
   },
@@ -76,7 +77,8 @@ const RAW_COURSES: Course[] = [
     learningPoints: [
       'Build 3D rooms, kitchens & full homes from a blank canvas',
       'Apply realistic textures, furniture & materials',
-      'Export scenes ready for V-Ray & D5 Render'
+      'Export scenes ready for V-Ray & D5 Render',
+      'Use AI to turn a sketch or photo into a starting layout in minutes'
     ],
     workflowImpact: 'Model their dream kitchen or bedroom in just minutes.'
   },
@@ -127,7 +129,8 @@ const RAW_COURSES: Course[] = [
     learningPoints: [
       'Real-time AI rendering — see changes as you make them',
       'AI-assisted lighting, materials & scene composition',
-      'Generate cinematic 4K images & video walkthroughs in seconds'
+      'Generate cinematic 4K images & video walkthroughs in seconds',
+      'AI scene presets: swap moods, seasons & lighting in one click'
     ],
     workflowImpact: 'Make live design changes while the client watches.'
   },
@@ -150,20 +153,21 @@ const RAW_COURSES: Course[] = [
   },
   {
     id: '9',
-    title: 'AI Architecture',
-    software: 'Midjourney',
-    description: 'Get 100 design ideas in 1 minute with AI.',
+    title: 'AI for Designers',
+    software: 'AI Workflow',
+    description: 'The correct way to use AI in real design work: faster concepts, faster models, faster renders.',
     imageUrl: 'https://drive.google.com/file/d/1s-HzZVKpc9F92mLW2gMOPk0kVrKAqUIS/view?usp=drive_link',
     color: 'from-fuchsia-600 to-purple-600',
     students: '60k',
     price: 9,
     originalPrice: 49,
     learningPoints: [
-      'How to write text to get amazing house images',
-      'Create mood boards for clients instantly',
-      'Combine different styles (e.g., Classic + Modern)'
+      'Generate mood boards & design options for clients in minutes',
+      'Plug AI into SketchUp, V-Ray & D5 to cut hours off every project',
+      'Prompts that keep real dimensions, materials & client briefs intact',
+      'Turn a rough sketch into a realistic render with AI'
     ],
-    workflowImpact: 'Never run out of ideas.'
+    workflowImpact: 'Finish in a day what used to take a week.'
   },
   {
     id: '10',
@@ -234,8 +238,8 @@ export const COURSES = RAW_COURSES.map(course => {
   return { ...course, imageUrl: url };
 });
 
-// ─── FRONT-END OFFER: SketchUp + V-Ray + D5 Render ───
-export const FRONT_END_IDS = ['3', '5', '7'];
+// ─── FRONT-END OFFER: SketchUp + V-Ray + D5 Render + AI for Designers ───
+export const FRONT_END_IDS = ['3', '5', '7', '9'];
 export const FRONT_END_COURSES = FRONT_END_IDS.map(id => COURSES.find(c => c.id === id)!);
 
 // ─── UPSELL: Everything else ───

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Check, Lock } from 'lucide-react';
+import { ArrowRight, Check, Lock, Sparkles } from 'lucide-react';
 import { HeroReelPlayer } from './HeroReelPlayer';
 import { FRONT_END_PRICE, FRONT_END_ORIGINAL_PRICE } from '../constants';
 
@@ -19,11 +19,13 @@ const anim = (n: number, staticPreview: boolean) =>
   staticPreview || typeof window === 'undefined' || !window.__PRERENDERED__ ? ` phone-landing-${n}` : '';
 
 export const HERO_VIDEO = {
-  src: 'https://vz-51ff2d50-cfd.b-cdn.net/3c7fcde8-d05d-4877-adc3-670947e72db3/play_360p.mp4',
-  srcHd: 'https://vz-51ff2d50-cfd.b-cdn.net/3c7fcde8-d05d-4877-adc3-670947e72db3/play_720p.mp4',
-  srcLow: 'https://vz-51ff2d50-cfd.b-cdn.net/3c7fcde8-d05d-4877-adc3-670947e72db3/play_240p.mp4',
-  poster: '/landing/hero-video-poster.webp',
-  bunnyEmbed: 'https://iframe.mediadelivery.net/embed/494628/3c7fcde8-d05d-4877-adc3-670947e72db3',
+  // Self-hosted copies of Bunny video 489113/a214b199 (Bunny's CDN refuses requests without a Referer,
+  // which some privacy browsers strip), so the native <video> always loads. Bunny's iframe stays as a fallback.
+  src: '/videos/hero-v2-360p.mp4',
+  srcHd: '/videos/hero-v2-720p.mp4',
+  srcLow: '/videos/hero-v2-240p.mp4',
+  poster: '/landing/hero-video-poster-v2.webp',
+  bunnyEmbed: 'https://iframe.mediadelivery.net/embed/489113/a214b199-e64a-4eaf-af70-edfbc586e5fd',
 };
 
 /* Slim offer bar at the very top. The timer is filled in by React; the build-time copy shows a placeholder of the same width. */
@@ -54,23 +56,62 @@ type HeroIntroProps = {
   timer?: React.ReactNode;
 };
 
-/* The 3 software the bundle teaches; sits on a dark strip right under the hero (the logos are white). */
+/* The 4 courses in the bundle; dark strip right under the hero (the logos are white). */
 export const CourseLogos: React.FC = () => (
-  <section className="bg-slate-950 px-4 py-6 text-white">
-    <p className="text-center text-[12px] font-bold uppercase tracking-[0.18em] text-slate-400">3 courses included</p>
-    <div className="mx-auto mt-4 flex max-w-xl items-center justify-center gap-6 sm:gap-12">
+  <section className="relative overflow-hidden bg-slate-950 px-4 pb-7 pt-8 text-white">
+    {/* soft glow behind the headline */}
+    <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-40 w-[520px] -translate-x-1/2 rounded-full bg-emerald-500/20 blur-3xl" />
+    <h2 className="relative mx-auto max-w-2xl text-center leading-[1.08]">
+      <span className="block font-display text-[15px] font-semibold uppercase tracking-[0.28em] text-emerald-300/90 sm:text-[17px]">
+        Learn complete
+      </span>
+      <span
+        className="mt-1.5 block bg-gradient-to-r from-white via-emerald-100 to-emerald-300 bg-clip-text text-[2.15rem] text-transparent sm:text-[3.1rem]"
+        style={{ fontFamily: '"Bodoni Moda", Georgia, serif', fontWeight: 600, fontStyle: 'italic' }}
+      >
+        Interior &amp; Exterior Design
+      </span>
+      <span className="mt-2.5 inline-flex items-center gap-2 font-display text-[19px] font-bold tracking-tight sm:text-[23px]">
+        in
+        <span className="relative inline-block -rotate-2 rounded-lg bg-emerald-400 px-2.5 py-0.5 text-slate-950 shadow-[0_8px_24px_-6px_rgba(52,211,153,0.7)]">
+          15 days
+        </span>
+      </span>
+    </h2>
+
+    <div className="relative mx-auto mt-7 h-px max-w-md bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+    <p className="relative mt-5 text-center text-[12px] font-bold uppercase tracking-[0.18em] text-slate-400">4 courses included</p>
+    <div className="relative mx-auto mt-4 grid max-w-2xl grid-cols-2 items-center justify-items-center gap-x-6 gap-y-5 sm:flex sm:justify-center sm:gap-10">
       <span className="flex items-center gap-2">
         <img src="/logos/sketchup.svg" alt="" className="size-8 sm:size-9" width={36} height={36} />
         <span className="text-[19px] font-bold tracking-tight sm:text-[22px]">SketchUp</span>
       </span>
       <img src="/logos/vray.svg" alt="V-Ray" className="h-9 w-auto sm:h-11" width={95} height={36} />
       <img src="/logos/d5.png" alt="D5 Render" className="h-9 w-auto sm:h-11" width={90} height={36} />
+      <span className="flex items-center gap-2">
+        <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-500 via-violet-500 to-emerald-400 shadow-[0_6px_20px_-6px_rgba(167,139,250,0.8)] sm:size-10">
+          <Sparkles className="size-5 text-white" strokeWidth={2.4} />
+        </span>
+        <span className="text-[19px] font-bold leading-none tracking-tight sm:text-[22px]">
+          AI <span className="font-medium text-slate-300">for Designers</span>
+        </span>
+      </span>
     </div>
   </section>
 );
 
 export const HeroIntro: React.FC<HeroIntroProps> = ({ price, originalPrice, onCta, staticPreview = false, ctaRef, timer }) => (
   <div className="mx-auto max-w-xl text-center">
+    {/* Top line: the AI promise */}
+    <div className={`mb-3 flex justify-center${anim(1, staticPreview)}`}>
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 py-1.5 pl-1.5 pr-3.5 text-left text-[12.5px] font-semibold leading-snug text-white shadow-[0_10px_30px_-12px_rgba(124,58,237,0.6)] sm:text-[13.5px]">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-500 via-violet-500 to-emerald-400">
+          <Sparkles className="size-3.5 text-white" strokeWidth={2.5} />
+        </span>
+        <span>The only course that actually teaches the <span className="text-emerald-300">correct use of AI</span> in the design industry</span>
+      </span>
+    </div>
+
     {/* Badge: the money promise */}
     <div className={`mb-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5${anim(1, staticPreview)}`}>
       <span className="text-balance text-[13px] font-semibold leading-snug text-emerald-800">
@@ -95,7 +136,7 @@ export const HeroIntro: React.FC<HeroIntroProps> = ({ price, originalPrice, onCt
     <div className={anim(4, staticPreview).trim()}>
       <HeroReelPlayer aspect="landscape" staticPreview={staticPreview} {...HERO_VIDEO} />
       <p className="-mt-2 mb-5 text-[15px] font-semibold text-slate-800">
-        Learn Complete Interior &amp; Exterior Design in one package.
+        Learn Complete Interior &amp; Exterior Design in one package, with AI built into every step.
       </p>
     </div>
 
@@ -122,7 +163,7 @@ export const HeroIntro: React.FC<HeroIntroProps> = ({ price, originalPrice, onCt
 
       <a ref={ctaRef} href="/checkout" onClick={onCta} className="btn-cta group flex-col gap-0.5 px-5 py-3.5">
         <span className="flex items-center gap-2 text-[17px] font-extrabold tracking-tight">
-          Get 3 Courses + Freelance Projects
+          Get 4 Courses + Freelance Projects
           <ArrowRight size={19} className="shrink-0 stroke-[2.75] transition-transform group-hover:translate-x-0.5" />
         </span>
         <span className="text-[12px] font-medium text-emerald-50/90">

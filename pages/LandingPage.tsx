@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Star, X, ChevronDown, ArrowRight, Zap, Gift, MessageCircle, Check, ShieldCheck, Lock, Users, Layers, Rocket, Headset } from 'lucide-react';
+import { Star, X, ChevronDown, ArrowRight, Zap, Gift, MessageCircle, Check, ShieldCheck, Lock, Users, Layers, Rocket, Headset, Sparkles } from 'lucide-react';
 import { FRONT_END_COURSES, FRONT_END_PRICE, FRONT_END_ORIGINAL_PRICE } from '../constants';
 import { useCurrency } from '../contexts/CurrencyContext';
 import { HeroIntro, OfferBar, CourseLogos } from '../components/HeroIntro';
@@ -78,7 +78,7 @@ const CtaWithTimer = ({
   showTimer = true,
   onClick,
   variant = 'default',
-  title = 'Get All 3 Courses Now',
+  title = 'Get All 4 Courses Now',
 }: {
   showTimer?: boolean;
   onClick: () => void;
@@ -238,7 +238,7 @@ const ValueStack: React.FC = () => {
       <ul className="divide-y divide-slate-100 px-4">
         <li className="flex items-center justify-between gap-3 py-3">
           <span className="flex items-start gap-2.5 text-[15px] font-semibold leading-snug text-slate-900">
-            <Check className="mt-0.5 size-[18px] shrink-0 stroke-[3] text-emerald-600" />All 3 Core Courses: SketchUp, V-Ray &amp; D5 AI
+            <Check className="mt-0.5 size-[18px] shrink-0 stroke-[3] text-emerald-600" />All 4 Courses: SketchUp, V-Ray, D5 &amp; AI for Designers
           </span>
           <span className="tnum shrink-0 text-[14px] font-medium text-slate-400 line-through">{formatPrice(coursesValue)}</span>
         </li>
@@ -365,7 +365,7 @@ const LandingPage: React.FC = () => {
 
         </section>
 
-        {/* ═══ 1-. THE 3 COURSES: LOGOS ═══ */}
+        {/* ═══ 1-. THE 4 COURSES: LOGOS ═══ */}
         <CourseLogos />
 
         {/* ═══ 1a. WE HELP YOU TO ═══ */}
@@ -458,11 +458,11 @@ const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* ═══ 7. THE 3 COURSES ═══ */}
+        {/* ═══ 7. THE 4 COURSES ═══ */}
         <section className="px-4 py-12 sm:py-16">
-          <SectionHead eyebrow="📚 Complete 3-course pipeline included" title="SketchUp + V-Ray + D5 Render AI in One Access Pass" />
+          <SectionHead eyebrow="📚 Complete 4-course pipeline, AI in every step" title="SketchUp + V-Ray + D5 Render + AI in One Access Pass" />
 
-          <div className="mx-auto grid max-w-xl gap-3.5 lg:max-w-5xl lg:grid-cols-3">
+          <div className="mx-auto grid max-w-xl gap-3.5 lg:max-w-6xl lg:grid-cols-4">
             {FRONT_END_COURSES.map((c) => (
               <div key={c.id} className="flex gap-3.5 rounded-3xl border border-slate-200 bg-white p-3 shadow-[0_14px_40px_-28px_rgba(15,23,42,0.45)] lg:flex-col">
                 <div className="relative size-[116px] shrink-0 overflow-hidden rounded-2xl bg-slate-100 lg:aspect-square lg:size-auto">
@@ -476,7 +476,7 @@ const LandingPage: React.FC = () => {
                   <h3 className="font-display text-[17px] font-bold leading-tight text-slate-950">{c.title}</h3>
                   <p className="mt-1 line-clamp-2 text-[14px] leading-snug text-slate-600">{c.description}</p>
                   <ul className="mt-2 space-y-1">
-                    {c.learningPoints.slice(0, 3).map((pt) => (
+                    {c.learningPoints.slice(0, 4).map((pt) => (
                       <li key={pt} className="flex items-start gap-1.5 text-[13.5px] leading-snug text-slate-700">
                         <Check size={15} className="mt-px shrink-0 stroke-[3] text-emerald-600" />
                         <span>{pt}</span>
@@ -493,13 +493,44 @@ const LandingPage: React.FC = () => {
           </div>
         </section>
 
+        {/* ═══ 7b. AI IN EVERY STEP OF THE WORKFLOW ═══ */}
+        <section className="cv-auto relative overflow-hidden bg-slate-950 px-4 py-12 text-white sm:py-16">
+          <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[640px] -translate-x-1/2 rounded-full bg-violet-600/25 blur-3xl" />
+          <div className="relative">
+            <SectionHead
+              dark
+              eyebrow={<><Sparkles size={14} /> AI built into every step</>}
+              title={<>Design <span className="text-emerald-300">faster with AI</span>, the correct way</>}
+              sub="AI is not a shortcut that replaces design skill. We teach you where it actually saves time in a real project, and where you still need your own eye."
+            />
+            <ol className="mx-auto grid max-w-5xl gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                { n: '01', t: 'Concept', tool: 'AI for Designers', d: 'Mood boards, style options and layout ideas for the client brief in minutes, not days.' },
+                { n: '02', t: 'Model', tool: 'SketchUp + AI', d: 'Turn a sketch or reference photo into a starting model, then refine it with real dimensions.' },
+                { n: '03', t: 'Render', tool: 'V-Ray + D5 AI', d: 'AI lighting, materials, denoising and upscaling for clean 4K renders in a fraction of the time.' },
+                { n: '04', t: 'Present', tool: 'D5 AI', d: 'Swap moods, seasons and finishes live while the client watches, and close the project faster.' },
+              ].map(({ n, t, tool, d }) => (
+                <li key={n} className="relative rounded-3xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[13px] font-bold text-emerald-300">{n}</span>
+                    <span className="rounded-full bg-gradient-to-r from-fuchsia-500/25 to-emerald-400/25 px-2.5 py-1 text-[11.5px] font-semibold text-white ring-1 ring-white/15">{tool}</span>
+                  </div>
+                  <h3 className="mt-3 font-display text-[22px] font-bold tracking-tight">{t}</h3>
+                  <p className="mt-1.5 text-[14.5px] leading-relaxed text-slate-300">{d}</p>
+                </li>
+              ))}
+            </ol>
+            <InlineCta onClick={openPaymentModal} label="Learn the AI Design Workflow" dark />
+          </div>
+        </section>
+
         {/* ═══ 2b. SOCIAL PROOF: 50,000+ STUDENTS ═══ */}
         <section className="px-4 pb-10 pt-0">
           {/* Proof strip: one row on phones */}
           <div className="mx-auto mb-7 grid max-w-xl grid-cols-4 divide-x divide-slate-100 rounded-2xl border border-slate-200 bg-white py-3 shadow-[0_12px_32px_-24px_rgba(15,23,42,0.45)]">
             {[
               { Icon: Users, k: '50,000+', v: 'Students worldwide', c: 'bg-emerald-50 text-emerald-600' },
-              { Icon: Layers, k: '3 in 1', v: 'SketchUp, V‑Ray & D5 AI', c: 'bg-sky-50 text-sky-600' },
+              { Icon: Layers, k: '4 in 1', v: 'SketchUp, V‑Ray, D5 & AI', c: 'bg-sky-50 text-sky-600' },
               { Icon: Rocket, k: '15 Days', v: 'To job or business ready', c: 'bg-amber-50 text-amber-600' },
               { Icon: Headset, k: '24/7', v: 'WhatsApp support', c: 'bg-green-50 text-green-600' },
             ].map(({ Icon, k, v, c }) => (
@@ -565,7 +596,7 @@ const LandingPage: React.FC = () => {
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {[
-                { icon: '📐', title: 'All 3 Core Courses: SketchUp, V-Ray & D5 AI' },
+                { icon: '📐', title: 'All 4 Courses: SketchUp, V-Ray, D5 & AI for Designers' },
                 { icon: '🛋️', title: '10,000+ Textures & 2,000+ 3D Models' },
                 { icon: '⚡', title: 'Free / Student Software Download Links' },
                 { icon: '📁', title: 'Freelance Interior Design Projects ($1,000 Value)' },
@@ -583,7 +614,7 @@ const LandingPage: React.FC = () => {
               <ChangingAudienceText />
             </div>
 
-            <CtaWithTimer onClick={openPaymentModal} title="Get All 3 Courses Now" />
+            <CtaWithTimer onClick={openPaymentModal} title="Get All 4 Courses Now" />
           </div>
         </section>
 
@@ -624,7 +655,7 @@ const LandingPage: React.FC = () => {
             title="Unlock 6 Exclusive Super-Bonuses"
           />
 
-          <div className="mx-auto grid max-w-xl gap-3 lg:max-w-5xl lg:grid-cols-3">
+          <div className="mx-auto grid max-w-xl gap-3 lg:max-w-6xl lg:grid-cols-4">
             {FREE_BONUSES.map((b) => (
               <div key={b.id} className="rounded-3xl border border-slate-200 bg-white p-4">
                 <div className="flex items-start gap-3">
@@ -789,7 +820,7 @@ const LandingPage: React.FC = () => {
             <p className="mb-6 mt-3 text-[15px] leading-relaxed text-slate-400">
               SketchUp + V-Ray + D5 Render AI, $1,426+ in bonuses and $1,000 of freelance projects. One bundle. Everything included.
             </p>
-            <CtaWithTimer onClick={openPaymentModal} variant="dark" title="Yes, Give Me All 3 Courses" />
+            <CtaWithTimer onClick={openPaymentModal} variant="dark" title="Yes, Give Me All 4 Courses" />
           </div>
         </section>
       </main>

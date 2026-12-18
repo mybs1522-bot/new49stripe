@@ -30,11 +30,12 @@ interface ProductDef {
 const PRODUCT_CATALOG: Record<string, ProductDef> = {
   render: {
     title: "Rendering Bundle",
-    subtitle: "SketchUp + V-Ray + D5 Render AI",
+    subtitle: "SketchUp + V-Ray + D5 Render + AI",
     items: [
       "SketchUp Pro — 3D Modeling",
       "V-Ray — Photorealistic Rendering",
       "D5 Render AI — Real-time 4K Walkthroughs",
+      "AI for Designers — AI in Every Step of the Workflow",
       "10,000+ Textures & 2,000+ 3D Models",
     ],
     price: FRONT_END_PRICE,

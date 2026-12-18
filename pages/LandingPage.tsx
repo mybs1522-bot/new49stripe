@@ -818,7 +818,7 @@ const LandingPage: React.FC = () => {
               Learn to Design <span className="text-emerald-400">Homes, Offices &amp; Villas</span>
             </h2>
             <p className="mb-6 mt-3 text-[15px] leading-relaxed text-slate-400">
-              SketchUp + V-Ray + D5 Render AI, $1,426+ in bonuses and $1,000 of freelance projects. One bundle. Everything included.
+              SketchUp + V-Ray + D5 Render + AI for Designers, $1,426+ in bonuses and $1,000 of freelance projects. One bundle. Everything included.
             </p>
             <CtaWithTimer onClick={openPaymentModal} variant="dark" title="Yes, Give Me All 4 Courses" />
           </div>

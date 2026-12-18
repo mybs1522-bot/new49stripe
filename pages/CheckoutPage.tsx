@@ -86,16 +86,6 @@ const CheckoutPage: React.FC = () => {
         </div>
 
         <div className="px-6 pt-5 pb-6">
-          <div className="mb-4 rounded-xl border border-gray-200 bg-gray-50 p-3">
-            <div className="mb-2 text-[10px] font-bold uppercase tracking-widest text-gray-500">4 courses included</div>
-            <div className="grid grid-cols-2 gap-x-2 gap-y-1.5">
-              {["SketchUp Pro", "V-Ray Photorealism", "D5 Render AI", "AI for Designers"].map((c) => (
-                <div key={c} className="flex items-center gap-1.5 text-xs font-semibold text-gray-900">
-                  <CheckCircle2 size={12} className={`shrink-0 ${c === 'AI for Designers' ? 'text-violet-600' : 'text-green-600'}`} /> {c}
-                </div>
-              ))}
-            </div>
-          </div>
           <div className="grid grid-cols-2 gap-2 mb-4">
             {["4 Premium Courses", "10,000+ Textures", "Official Certificate", "24/7 Team Support", "Lifetime Access"].map((item, i) => (
               <div key={i} className="flex items-center gap-2 text-xs text-gray-700 font-medium">

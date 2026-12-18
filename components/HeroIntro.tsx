@@ -3,6 +3,8 @@ import { ArrowRight, Check, Lock, Sparkles } from 'lucide-react';
 import { HeroReelPlayer } from './HeroReelPlayer';
 import { FRONT_END_PRICE, FRONT_END_ORIGINAL_PRICE } from '../constants';
 
+const DISCOUNT = Math.round((1 - FRONT_END_PRICE / FRONT_END_ORIGINAL_PRICE) * 100);
+
 /*
  * Offer bar + above-the-fold hero. Rendered twice:
  *  - at build time into index.html (scripts/prerender.mjs), so phones paint the headline, video poster and
@@ -36,7 +38,7 @@ export const OfferBar: React.FC<{ timer?: string }> = ({ timer }) => (
         <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-500 opacity-75" />
         <span className="relative inline-flex size-2 rounded-full bg-red-500" />
       </span>
-      <span>75% OFF today</span>
+      <span>{DISCOUNT}% OFF today</span>
       <span className="text-slate-500">•</span>
       <span className="text-slate-300">Ends in</span>
       <span className="tnum inline-block min-w-[66px] rounded-md bg-red-600 px-1.5 py-0.5 text-center font-bold">
@@ -97,21 +99,19 @@ export const CourseLogos: React.FC = () => (
         </span>
       </span>
     </div>
+    <div className="relative mt-7 flex justify-center">
+      <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] py-1.5 pl-1.5 pr-4 text-left text-[13px] font-semibold leading-snug text-white shadow-[0_10px_30px_-12px_rgba(124,58,237,0.7)] sm:text-[14.5px]">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-500 via-violet-500 to-emerald-400">
+          <Sparkles className="size-4 text-white" strokeWidth={2.5} />
+        </span>
+        <span>The only course that actually teaches the <span className="text-emerald-300">correct use of AI</span> in the design industry</span>
+      </span>
+    </div>
   </section>
 );
 
 export const HeroIntro: React.FC<HeroIntroProps> = ({ price, originalPrice, onCta, staticPreview = false, ctaRef, timer }) => (
   <div className="mx-auto max-w-xl text-center">
-    {/* Top line: the AI promise */}
-    <div className={`mb-3 flex justify-center${anim(1, staticPreview)}`}>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 py-1.5 pl-1.5 pr-3.5 text-left text-[12.5px] font-semibold leading-snug text-white shadow-[0_10px_30px_-12px_rgba(124,58,237,0.6)] sm:text-[13.5px]">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-500 via-violet-500 to-emerald-400">
-          <Sparkles className="size-3.5 text-white" strokeWidth={2.5} />
-        </span>
-        <span>The only course that actually teaches the <span className="text-emerald-300">correct use of AI</span> in the design industry</span>
-      </span>
-    </div>
-
     {/* Badge: the money promise */}
     <div className={`mb-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5${anim(1, staticPreview)}`}>
       <span className="text-balance text-[13px] font-semibold leading-snug text-emerald-800">
@@ -150,7 +150,7 @@ export const HeroIntro: React.FC<HeroIntroProps> = ({ price, originalPrice, onCt
             <span className="absolute left-[-6%] top-1/2 h-[2.5px] w-[112%] -rotate-12 rounded-full bg-red-500" aria-hidden />
           </span>
           <span className="font-display text-[32px] font-extrabold leading-none text-slate-950">{price}</span>
-          <span className="rounded-md bg-red-50 px-1.5 py-0.5 text-[12px] font-bold text-red-600">75% OFF</span>
+          <span className="rounded-md bg-red-50 px-1.5 py-0.5 text-[12px] font-bold text-red-600">{DISCOUNT}% OFF</span>
         </span>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-[13px] font-bold text-white">
           <span className="relative flex size-2 shrink-0">
